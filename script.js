@@ -11626,6 +11626,7 @@ document.addEventListener('keydown', (e) => {
         ],
         dismissible: true,
         showPulseDot: false,
+        showSnowflakes: true,
         startAt: '',
         endAt: '',
         updatedAt: ''
@@ -11729,6 +11730,7 @@ document.addEventListener('keydown', (e) => {
             : [];
         merged.dismissible = merged.dismissible !== false;
         merged.showPulseDot = Boolean(merged.showPulseDot);
+        merged.showSnowflakes = merged.showSnowflakes !== false;
         return merged;
     }
 
@@ -11816,7 +11818,8 @@ document.addEventListener('keydown', (e) => {
     function applyBarClassesAndVars(el, cfg, isPreview) {
         const themeCls = `announcement-theme-${cfg.theme || 'green'}`;
         const posCls = isPreview ? '' : ` announcement-pos-${cfg.position || 'below-nav'}`;
-        el.className = `santa-announcement-bar ${themeCls}${posCls}`;
+        const snowCls = cfg.showSnowflakes === false ? ' announcement-no-snow' : '';
+        el.className = `santa-announcement-bar ${themeCls}${posCls}${snowCls}`;
         if (cfg.theme === 'custom') {
             el.style.setProperty('--ann-bg-start', cfg.customBgStart || '#14532d');
             el.style.setProperty('--ann-bg-end', cfg.customBgEnd || '#15803d');
@@ -11967,6 +11970,7 @@ document.addEventListener('keydown', (e) => {
         const pagesWrap = document.getElementById('admin-ann-pages-wrap');
         const dismissibleCheck = document.getElementById('admin-ann-dismissible-check');
         const pulseCheck = document.getElementById('admin-ann-pulse-check');
+        const snowflakesCheck = document.getElementById('admin-ann-snowflakes-check');
         const startInput = document.getElementById('admin-ann-start-input');
         const endInput = document.getElementById('admin-ann-end-input');
         const clearScheduleBtn = document.getElementById('admin-ann-clear-schedule-btn');
@@ -12140,6 +12144,7 @@ document.addEventListener('keydown', (e) => {
             }
             if (dismissibleCheck) dismissibleCheck.checked = draft.dismissible !== false;
             if (pulseCheck) pulseCheck.checked = Boolean(draft.showPulseDot);
+            if (snowflakesCheck) snowflakesCheck.checked = draft.showSnowflakes !== false;
             if (startInput) startInput.value = toLocalDatetimeValue(draft.startAt);
             if (endInput) endInput.value = toLocalDatetimeValue(draft.endAt);
 
@@ -12223,6 +12228,7 @@ document.addEventListener('keydown', (e) => {
         }
         if (dismissibleCheck) dismissibleCheck.addEventListener('change', (e) => { draft.dismissible = e.target.checked; updatePreviewAndStatus(); });
         if (pulseCheck) pulseCheck.addEventListener('change', (e) => { draft.showPulseDot = e.target.checked; updatePreviewAndStatus(); });
+        if (snowflakesCheck) snowflakesCheck.addEventListener('change', (e) => { draft.showSnowflakes = e.target.checked; updatePreviewAndStatus(); });
         if (startInput) startInput.addEventListener('change', (e) => { draft.startAt = e.target.value ? new Date(e.target.value).toISOString() : ''; updatePreviewAndStatus(); });
         if (endInput) endInput.addEventListener('change', (e) => { draft.endAt = e.target.value ? new Date(e.target.value).toISOString() : ''; updatePreviewAndStatus(); });
         if (clearScheduleBtn) {

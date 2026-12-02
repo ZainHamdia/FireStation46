@@ -11385,6 +11385,11 @@ body.admin-edit-mode .card-img-placeholder:hover {
     }
 }
 
+.santa-announcement-bar.announcement-no-snow::before,
+.santa-announcement-bar.announcement-no-snow::after {
+    display: none !important;
+}
+
 .santa-announcement-bar.announcement-theme-red {
     background: linear-gradient(90deg, #7a151d 0%, #9b1b24 50%, #7a151d 100%);
     border-bottom-color: rgba(252, 211, 77, 0.55);
