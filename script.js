@@ -7129,6 +7129,8 @@ ${mainContentHtml}
         allPages.forEach(p => {
             const item = document.createElement('div');
             item.className = 'admin-page-item';
+            item.dataset.pageType = p.type;
+            item.dataset.search = `${p.title} ${p.slug} ${p.type}`.toLowerCase();
             item.innerHTML = `
                 <div class="admin-page-info">
                     <span class="admin-page-type-badge ${p.type === 'custom' ? 'admin-page-type-custom' : 'admin-page-type-built-in'}">${p.type}</span>
@@ -7138,12 +7140,12 @@ ${mainContentHtml}
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <a href="${escapeHtml(p.slug)}" class="btn btn-admin-action" style="padding: 7px 14px; font-size: 0.82rem; text-decoration: none;">
-                        ✏️ Open &amp; Edit Page &rarr;
+                    <a href="${escapeHtml(p.slug)}" class="btn btn-admin-action" style="padding: 7px 14px; font-size: 0.82rem; height: auto; text-decoration: none;">
+                        Open &amp; Edit Page &rarr;
                     </a>
                     ${p.type === 'custom' ? `
-                        <button type="button" class="btn btn-admin-logout admin-delete-page-btn" data-slug="${escapeHtml(p.slug)}" style="padding: 7px 12px; font-size: 0.82rem;" title="Delete this page">
-                            🗑️
+                        <button type="button" class="btn btn-admin-logout admin-delete-page-btn" data-slug="${escapeHtml(p.slug)}" style="padding: 7px 12px; font-size: 0.82rem; height: auto;" title="Delete this page">
+                            Delete
                         </button>
                     ` : ''}
                 </div>
@@ -7168,6 +7170,12 @@ ${mainContentHtml}
 
             container.appendChild(item);
         });
+
+        const pagesNavBadge = document.getElementById('admin-nav-count-pages');
+        if (pagesNavBadge) pagesNavBadge.textContent = String(allPages.length);
+        const pagesKpiVal = document.getElementById('admin-kpi-pages-val');
+        if (pagesKpiVal) pagesKpiVal.textContent = String(allPages.length);
+        if (typeof window.__applyAdminPagesFilter === 'function') window.__applyAdminPagesFilter();
     }
 
     // Initialize in-place editing on all editable elements when logged in
@@ -8179,183 +8187,112 @@ ${mainContentHtml}
         const bar = document.createElement('div');
         bar.id = 'admin-floating-bar';
         bar.className = 'admin-floating-bar';
-        bar.style.position = 'fixed';
-        bar.style.bottom = '24px';
-        bar.style.left = '50%';
-        bar.style.transform = 'translateX(-50%)';
-        bar.style.display = 'flex';
-        bar.style.alignItems = 'center';
-        bar.style.gap = '0.5rem';
-        bar.style.zIndex = '99999';
-        bar.style.background = '#0f172a';
-        bar.style.padding = '8px 14px';
-        bar.style.borderRadius = '30px';
-        bar.style.border = '1px solid #334155';
-        bar.style.boxShadow = '0 8px 28px rgba(0,0,0,0.45)';
-        bar.style.maxWidth = 'calc(100vw - 32px)';
-        bar.style.boxSizing = 'border-box';
+        bar.setAttribute('role', 'toolbar');
+        bar.setAttribute('aria-label', 'Station 46 Admin Controls');
+
+        const makeSep = () => {
+            const sep = document.createElement('span');
+            sep.className = 'admin-floating-sep';
+            sep.setAttribute('aria-hidden', 'true');
+            return sep;
+        };
 
         // 1. Save & Push to Git Button
         const saveGitBtn = document.createElement('button');
+        saveGitBtn.type = 'button';
         saveGitBtn.id = 'admin-save-git-btn';
-        saveGitBtn.style.background = 'rgba(21, 101, 192, 0.95)'; // Blue
-        saveGitBtn.style.color = 'white';
-        saveGitBtn.style.padding = '10px 18px';
-        saveGitBtn.style.borderRadius = '30px';
-        saveGitBtn.style.fontSize = '0.85rem';
-        saveGitBtn.style.fontWeight = '700';
-        saveGitBtn.style.border = 'none';
-        saveGitBtn.style.cursor = 'pointer';
-        saveGitBtn.style.transition = 'all 0.2s ease';
-        saveGitBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
-        saveGitBtn.style.boxShadow = '0 0 15px rgba(33, 150, 243, 0.4)';
-        saveGitBtn.innerHTML = '💾 Save & Push to Git';
+        saveGitBtn.className = 'admin-float-btn is-primary';
+        saveGitBtn.innerHTML = '💾 Save &amp; Push';
+        saveGitBtn.title = 'Save and push all site edits to GitHub';
 
-        // 2. Add Section Button
+        // 2. Toggle Edit Mode Button
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.id = 'edit-mode-toggle-btn';
+        toggleBtn.className = editModeActive ? 'admin-float-btn is-edit-on' : 'admin-float-btn is-edit-off';
+        toggleBtn.innerHTML = editModeActive ? '⚡ Edit: ON' : '⚡ Edit: OFF';
+        toggleBtn.title = 'Toggle inline text, image, and section editing';
+
+        // 3. Add Section Button
         const addSectionBtn = document.createElement('button');
+        addSectionBtn.type = 'button';
         addSectionBtn.id = 'admin-floating-add-section-btn';
-        addSectionBtn.style.background = 'rgba(255, 255, 255, 0.12)';
-        addSectionBtn.style.color = 'white';
-        addSectionBtn.style.padding = '10px 16px';
-        addSectionBtn.style.borderRadius = '30px';
-        addSectionBtn.style.fontSize = '0.85rem';
-        addSectionBtn.style.fontWeight = '600';
-        addSectionBtn.style.border = 'none';
-        addSectionBtn.style.cursor = 'pointer';
-        addSectionBtn.style.transition = 'all 0.2s ease';
-        addSectionBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
-        addSectionBtn.innerHTML = '➕ Section';
+        addSectionBtn.className = 'admin-float-btn';
+        addSectionBtn.innerHTML = '+ Section';
         addSectionBtn.title = 'Add a new civic section to this page';
         addSectionBtn.addEventListener('click', () => openAddSectionModal());
 
-        // 3. New Page Button
+        // 4. New Page Button
         const newPageBtn = document.createElement('button');
+        newPageBtn.type = 'button';
         newPageBtn.id = 'admin-floating-new-page-btn';
-        newPageBtn.style.background = 'rgba(255, 255, 255, 0.12)';
-        newPageBtn.style.color = 'white';
-        newPageBtn.style.padding = '10px 16px';
-        newPageBtn.style.borderRadius = '30px';
-        newPageBtn.style.fontSize = '0.85rem';
-        newPageBtn.style.fontWeight = '600';
-        newPageBtn.style.border = 'none';
-        newPageBtn.style.cursor = 'pointer';
-        newPageBtn.style.transition = 'all 0.2s ease';
-        newPageBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
-        newPageBtn.innerHTML = '📄 New Page';
+        newPageBtn.className = 'admin-float-btn';
+        newPageBtn.innerHTML = 'New Page';
         newPageBtn.title = 'Create a brand new page on the website';
         newPageBtn.addEventListener('click', () => openCreatePageModal());
 
-        // 4. Media Library & Photos Button
+        // 5. Media Library & Photos Button
         const photosBtn = document.createElement('button');
+        photosBtn.type = 'button';
         photosBtn.id = 'admin-floating-photos-btn';
-        photosBtn.style.background = 'rgba(255, 255, 255, 0.12)';
-        photosBtn.style.color = 'white';
-        photosBtn.style.padding = '10px 16px';
-        photosBtn.style.borderRadius = '30px';
-        photosBtn.style.fontSize = '0.85rem';
-        photosBtn.style.fontWeight = '600';
-        photosBtn.style.border = 'none';
-        photosBtn.style.cursor = 'pointer';
-        photosBtn.style.transition = 'all 0.2s ease';
-        photosBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
-        photosBtn.innerHTML = '🖼️ Photos';
+        photosBtn.className = 'admin-float-btn';
+        photosBtn.innerHTML = 'Photos';
         photosBtn.title = 'Browse station photo library and assets';
         photosBtn.addEventListener('click', () => openImageEditorModal(null, false));
 
-        // 5. Typography / Fonts Button
+        // 6. Typography / Fonts Button
         const fontsBtn = document.createElement('button');
+        fontsBtn.type = 'button';
         fontsBtn.id = 'admin-typography-btn';
-        fontsBtn.style.background = 'rgba(255, 255, 255, 0.12)';
-        fontsBtn.style.color = 'white';
-        fontsBtn.style.padding = '10px 16px';
-        fontsBtn.style.borderRadius = '30px';
-        fontsBtn.style.fontSize = '0.85rem';
-        fontsBtn.style.fontWeight = '600';
-        fontsBtn.style.border = 'none';
-        fontsBtn.style.cursor = 'pointer';
-        fontsBtn.style.transition = 'all 0.2s ease';
-        fontsBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
-        fontsBtn.innerHTML = '🔤 Fonts';
+        fontsBtn.className = 'admin-float-btn';
+        fontsBtn.innerHTML = 'Fonts';
+        fontsBtn.title = 'Customize site typography and fonts';
         fontsBtn.addEventListener('click', openTypographyModal);
-
-        // 6. Toggle Edit Mode Button
-        const toggleBtn = document.createElement('button');
-        toggleBtn.id = 'edit-mode-toggle-btn';
-        toggleBtn.style.background = editModeActive ? 'rgba(46, 125, 50, 0.9)' : 'rgba(179, 33, 43, 0.9)';
-        toggleBtn.style.color = 'white';
-        toggleBtn.style.padding = '10px 18px';
-        toggleBtn.style.borderRadius = '30px';
-        toggleBtn.style.fontSize = '0.85rem';
-        toggleBtn.style.fontWeight = '700';
-        toggleBtn.style.border = 'none';
-        toggleBtn.style.cursor = 'pointer';
-        toggleBtn.style.transition = 'all 0.2s ease';
-        toggleBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
-        toggleBtn.innerHTML = editModeActive ? '⚡ Edit Mode: ON' : '⚡ Edit Mode: OFF';
 
         // 7. Admin Portal link button
         const portalBtn = document.createElement('a');
         portalBtn.href = 'admin.html';
-        portalBtn.style.background = 'rgba(255, 255, 255, 0.1)';
-        portalBtn.style.color = 'white';
-        portalBtn.style.padding = '10px 16px';
-        portalBtn.style.borderRadius = '30px';
-        portalBtn.style.fontSize = '0.85rem';
-        portalBtn.style.fontWeight = '600';
-        portalBtn.style.textDecoration = 'none';
-        portalBtn.style.transition = 'all 0.2s ease';
-        portalBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
-        portalBtn.innerHTML = '⚙️ Dashboard';
+        portalBtn.className = 'admin-float-btn';
+        portalBtn.innerHTML = 'Dashboard';
+        portalBtn.title = 'Open Admin Command Center';
 
         // 8. Quick Logout Button
         const quickLogoutBtn = document.createElement('button');
+        quickLogoutBtn.type = 'button';
         quickLogoutBtn.id = 'admin-quick-logout-btn';
-        quickLogoutBtn.style.background = 'rgba(255, 255, 255, 0.1)';
-        quickLogoutBtn.style.color = 'rgba(255, 255, 255, 0.8)';
-        quickLogoutBtn.style.padding = '10px 16px';
-        quickLogoutBtn.style.borderRadius = '30px';
-        quickLogoutBtn.style.fontSize = '0.85rem';
-        quickLogoutBtn.style.fontWeight = '600';
-        quickLogoutBtn.style.border = 'none';
-        quickLogoutBtn.style.cursor = 'pointer';
-        quickLogoutBtn.style.transition = 'all 0.2s ease';
-        quickLogoutBtn.style.fontFamily = 'var(--font-heading, sans-serif)';
+        quickLogoutBtn.className = 'admin-float-btn is-danger';
         quickLogoutBtn.innerHTML = 'Log Out';
+        quickLogoutBtn.title = 'Sign out of admin session';
 
-        // Hover animations
-        saveGitBtn.addEventListener('mouseenter', () => saveGitBtn.style.transform = 'translateY(-2px)');
-        saveGitBtn.addEventListener('mouseleave', () => saveGitBtn.style.transform = 'none');
-        addSectionBtn.addEventListener('mouseenter', () => { addSectionBtn.style.transform = 'translateY(-2px)'; addSectionBtn.style.background = 'rgba(255, 255, 255, 0.22)'; });
-        addSectionBtn.addEventListener('mouseleave', () => { addSectionBtn.style.transform = 'none'; addSectionBtn.style.background = 'rgba(255, 255, 255, 0.12)'; });
-        newPageBtn.addEventListener('mouseenter', () => { newPageBtn.style.transform = 'translateY(-2px)'; newPageBtn.style.background = 'rgba(255, 255, 255, 0.22)'; });
-        newPageBtn.addEventListener('mouseleave', () => { newPageBtn.style.transform = 'none'; newPageBtn.style.background = 'rgba(255, 255, 255, 0.12)'; });
-        photosBtn.addEventListener('mouseenter', () => { photosBtn.style.transform = 'translateY(-2px)'; photosBtn.style.background = 'rgba(255, 255, 255, 0.22)'; });
-        photosBtn.addEventListener('mouseleave', () => { photosBtn.style.transform = 'none'; photosBtn.style.background = 'rgba(255, 255, 255, 0.12)'; });
-        fontsBtn.addEventListener('mouseenter', () => { fontsBtn.style.transform = 'translateY(-2px)'; fontsBtn.style.background = 'rgba(255, 255, 255, 0.22)'; });
-        fontsBtn.addEventListener('mouseleave', () => { fontsBtn.style.transform = 'none'; fontsBtn.style.background = 'rgba(255, 255, 255, 0.12)'; });
-        toggleBtn.addEventListener('mouseenter', () => toggleBtn.style.transform = 'translateY(-2px)');
-        toggleBtn.addEventListener('mouseleave', () => toggleBtn.style.transform = 'none');
-        portalBtn.addEventListener('mouseenter', () => portalBtn.style.background = 'rgba(255, 255, 255, 0.2)');
-        portalBtn.addEventListener('mouseleave', () => portalBtn.style.background = 'rgba(255, 255, 255, 0.1)');
-        quickLogoutBtn.addEventListener('mouseenter', () => {
-            quickLogoutBtn.style.background = 'rgba(179, 33, 43, 0.9)';
-            quickLogoutBtn.style.color = 'white';
-        });
-        quickLogoutBtn.addEventListener('mouseleave', () => {
-            quickLogoutBtn.style.background = 'rgba(255, 255, 255, 0.1)';
-            quickLogoutBtn.style.color = 'rgba(255, 255, 255, 0.8)';
+        // 9. Collapse / Expand Toolbar Button
+        const collapseBtn = document.createElement('button');
+        collapseBtn.type = 'button';
+        collapseBtn.id = 'admin-float-collapse-btn';
+        collapseBtn.className = 'admin-float-btn is-collapse';
+        const isInitiallyCollapsed = sessionStorage.getItem('station46_float_bar_collapsed') === 'true';
+        if (isInitiallyCollapsed) bar.classList.add('is-collapsed');
+        collapseBtn.innerHTML = isInitiallyCollapsed ? '◂ Menu' : '▸';
+        collapseBtn.title = isInitiallyCollapsed ? 'Expand admin bar' : 'Minimize admin bar';
+        collapseBtn.addEventListener('click', () => {
+            const collapsed = bar.classList.toggle('is-collapsed');
+            sessionStorage.setItem('station46_float_bar_collapsed', collapsed ? 'true' : 'false');
+            collapseBtn.innerHTML = collapsed ? '◂ Menu' : '▸';
+            collapseBtn.title = collapsed ? 'Expand admin bar' : 'Minimize admin bar';
         });
 
         saveGitBtn.addEventListener('click', () => triggerUniversalGitSync(saveGitBtn));
 
         bar.appendChild(saveGitBtn);
+        bar.appendChild(toggleBtn);
+        bar.appendChild(makeSep());
         bar.appendChild(addSectionBtn);
         bar.appendChild(newPageBtn);
         bar.appendChild(photosBtn);
         bar.appendChild(fontsBtn);
-        bar.appendChild(toggleBtn);
+        bar.appendChild(makeSep());
         bar.appendChild(portalBtn);
         bar.appendChild(quickLogoutBtn);
+        bar.appendChild(collapseBtn);
         document.body.appendChild(bar);
         if (editModeActive) {
             document.body.classList.add('admin-edit-mode');
@@ -8367,12 +8304,12 @@ ${mainContentHtml}
         toggleBtn.addEventListener('click', () => {
             editModeActive = !editModeActive;
             localStorage.setItem('station46_edit_mode', editModeActive ? 'true' : 'false');
-            
+
             if (editModeActive) {
                 document.body.classList.add('admin-edit-mode');
-                toggleBtn.style.background = 'rgba(46, 125, 50, 0.9)'; // Green
-                toggleBtn.innerHTML = '⚡ Edit Mode: ON';
-                
+                toggleBtn.className = 'admin-float-btn is-edit-on';
+                toggleBtn.innerHTML = '⚡ Edit: ON';
+
                 getEditableElements().forEach(element => {
                     element.setAttribute('contenteditable', 'true');
                 });
@@ -8411,9 +8348,9 @@ ${mainContentHtml}
             } else {
                 hideFontToolbar();
                 document.body.classList.remove('admin-edit-mode');
-                toggleBtn.style.background = 'rgba(179, 33, 43, 0.9)'; // Red for OFF
-                toggleBtn.innerHTML = '⚡ Edit Mode: OFF';
-                
+                toggleBtn.className = 'admin-float-btn is-edit-off';
+                toggleBtn.innerHTML = '⚡ Edit: OFF';
+
                 getEditableElements().forEach(element => {
                     element.setAttribute('contenteditable', 'false');
                 });
@@ -8536,6 +8473,164 @@ ${mainContentHtml}
         });
     }
 
+    // Password visibility toggle on Admin Login screen
+    const adminPasswordToggle = document.getElementById('admin-password-toggle');
+    const adminPasswordInput = document.getElementById('admin-password');
+    if (adminPasswordToggle && adminPasswordInput) {
+        adminPasswordToggle.addEventListener('click', () => {
+            const isHidden = adminPasswordInput.type === 'password';
+            adminPasswordInput.type = isHidden ? 'text' : 'password';
+            adminPasswordToggle.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+    }
+
+    // Admin Workspace Tab Navigation & Live Search/Filter Controllers
+    function initAdminWorkspaceControls() {
+        const workspaceMain = document.querySelector('.admin-workspace-main');
+        const navItems = Array.from(document.querySelectorAll('.admin-nav-item[data-admin-tab]'));
+        const panels = Array.from(document.querySelectorAll('.admin-panel[data-admin-panel]'));
+        if (!workspaceMain || !navItems.length || !panels.length) return;
+
+        const validTabs = new Set(['overview', 'posts', 'inquiries', 'announcement', 'weather', 'pages', 'media', 'all']);
+
+        function setAdminTab(tab, options = {}) {
+            const target = validTabs.has(tab) ? tab : 'overview';
+            sessionStorage.setItem('station46_admin_active_tab', target);
+
+            navItems.forEach(btn => {
+                const isActive = btn.dataset.adminTab === target;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            if (target === 'all') {
+                workspaceMain.classList.add('show-all-panels');
+                panels.forEach(p => p.classList.remove('active'));
+            } else {
+                workspaceMain.classList.remove('show-all-panels');
+                panels.forEach(p => {
+                    p.classList.toggle('active', p.dataset.adminPanel === target);
+                });
+            }
+
+            if (options.scroll && window.innerWidth <= 900) {
+                workspaceMain.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        window.setStation46AdminTab = setAdminTab;
+
+        navItems.forEach(btn => {
+            btn.addEventListener('click', () => setAdminTab(btn.dataset.adminTab, { scroll: true }));
+        });
+
+        document.querySelectorAll('[data-jump-tab]').forEach(el => {
+            el.addEventListener('click', () => setAdminTab(el.getAttribute('data-jump-tab'), { scroll: true }));
+        });
+
+        // Determine initial tab (URL hash takes priority, then sessionStorage, then overview)
+        const hashTab = (window.location.hash || '').replace('#', '').trim().toLowerCase();
+        const savedTab = sessionStorage.getItem('station46_admin_active_tab');
+        if (validTabs.has(hashTab)) {
+            setAdminTab(hashTab);
+        } else if (validTabs.has(savedTab)) {
+            setAdminTab(savedTab);
+        } else {
+            setAdminTab('overview');
+        }
+
+        // Track manual user toggle on collapsible Email Relay setup box
+        const relayDetailsEl = document.getElementById('admin-relay-details');
+        if (relayDetailsEl) {
+            const summary = relayDetailsEl.querySelector('summary');
+            if (summary) {
+                summary.addEventListener('click', () => {
+                    relayDetailsEl.dataset.userToggled = 'true';
+                });
+            }
+        }
+
+        // Helper to bind search input + pill filter group to a list container
+        function bindListFilter({ searchId, groupId, containerId, itemSelector, attrName, onApplyName }) {
+            const searchEl = document.getElementById(searchId);
+            const groupEl = document.getElementById(groupId);
+            let activeFilter = 'all';
+
+            function applyFilter() {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+                const items = Array.from(container.querySelectorAll(itemSelector));
+                if (!items.length) return;
+
+                let visibleCount = 0;
+                items.forEach(item => {
+                    const attrVal = (item.getAttribute(attrName) || '').toLowerCase();
+                    const hay = (item.getAttribute('data-search') || item.textContent || '').toLowerCase();
+                    const matchFilter = activeFilter === 'all' || attrVal === activeFilter;
+                    const matchQuery = !q || hay.includes(q);
+                    const show = matchFilter && matchQuery;
+                    item.style.display = show ? '' : 'none';
+                    if (show) visibleCount++;
+                });
+
+                let emptyNotice = container.querySelector('.admin-filter-empty-msg');
+                if (visibleCount === 0 && (q || activeFilter !== 'all')) {
+                    if (!emptyNotice) {
+                        emptyNotice = document.createElement('p');
+                        emptyNotice.className = 'admin-empty-state admin-filter-empty-msg';
+                        container.appendChild(emptyNotice);
+                    }
+                    emptyNotice.textContent = 'No matching items found. Try clearing your search or filter.';
+                } else if (emptyNotice) {
+                    emptyNotice.remove();
+                }
+            }
+
+            if (searchEl) {
+                searchEl.addEventListener('input', applyFilter);
+            }
+            if (groupEl) {
+                groupEl.querySelectorAll('.admin-filter-pill').forEach(pill => {
+                    pill.addEventListener('click', () => {
+                        activeFilter = pill.getAttribute('data-filter') || 'all';
+                        groupEl.querySelectorAll('.admin-filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+                        applyFilter();
+                    });
+                });
+            }
+
+            window[onApplyName] = applyFilter;
+        }
+
+        bindListFilter({
+            searchId: 'admin-pages-search',
+            groupId: 'admin-pages-filter-group',
+            containerId: 'admin-pages-list-container',
+            itemSelector: '.admin-page-item',
+            attrName: 'data-page-type',
+            onApplyName: '__applyAdminPagesFilter'
+        });
+
+        bindListFilter({
+            searchId: 'admin-posts-search',
+            groupId: 'admin-posts-filter-group',
+            containerId: 'admin-posts-list-container',
+            itemSelector: '.admin-post-item',
+            attrName: 'data-category',
+            onApplyName: '__applyAdminPostsFilter'
+        });
+
+        bindListFilter({
+            searchId: 'admin-inquiries-search',
+            groupId: 'admin-inquiries-filter-group',
+            containerId: 'admin-inquiries-list-container',
+            itemSelector: '.admin-inquiry-item',
+            attrName: 'data-delivered',
+            onApplyName: '__applyAdminInquiriesFilter'
+        });
+    }
+
     if (loginForm && loginView && dashboardView) {
         // Redirect to dashboard if session exists
         if (sessionStorage.getItem('admin_logged_in') === 'true') {
@@ -8543,6 +8638,7 @@ ${mainContentHtml}
             dashboardView.style.display = 'block';
             toggleAdminLayout(true);
             setupAdminWelcomeHeading();
+            initAdminWorkspaceControls();
             renderAdminPosts();
             renderAdminPagesManager();
             renderAdminInquiries();
@@ -8751,8 +8847,13 @@ ${mainContentHtml}
         // Clean out invalid entries if any
         posts = posts.filter(post => post && typeof post === 'object' && post.id);
 
+        const postsNavBadge = document.getElementById('admin-nav-count-posts');
+        if (postsNavBadge) postsNavBadge.textContent = String(posts.length);
+        const postsKpiVal = document.getElementById('admin-kpi-posts-val');
+        if (postsKpiVal) postsKpiVal.textContent = String(posts.length);
+
         if (posts.length === 0) {
-            container.innerHTML = `<p style="color: var(--text-secondary); text-align: center; margin-top: 2rem;" id="no-admin-posts">No updates published yet. Use the form to write one.</p>`;
+            container.innerHTML = `<p class="admin-empty-state" id="no-admin-posts">No updates published yet. Use the form to write one.</p>`;
             return;
         }
 
@@ -8760,15 +8861,17 @@ ${mainContentHtml}
         posts.forEach(post => {
             try {
                 const title = escapeHtml(post.title || 'Untitled Update');
-                const categoryLabel = post.category === 'news' ? 'News & Events' : 'Fire Calls';
+                const categoryKey = post.category === 'news' ? 'news' : 'calls';
+                const categoryLabel = categoryKey === 'news' ? 'News & Events' : 'Fire Calls';
                 const date = escapeHtml(post.date || getFormattedDate());
                 const rawTag = post.tagText || (post.isNew ? 'NEW' : '');
                 const tagBadge = rawTag ? `<span class="tag-new" style="position: static; margin-left: 6px; font-size: 0.62rem; padding: 2px 6px; vertical-align: middle;">${escapeHtml(rawTag)}</span>` : '';
                 const editTagBtnText = rawTag ? `🏷️ Tag: "${escapeHtml(rawTag)}"` : '+ Add Tag';
                 const tagBtnClass = rawTag ? 'edit-tag-btn has-tag' : 'edit-tag-btn no-tag';
+                const searchHay = escapeHtml(`${post.title || ''} ${categoryLabel} ${date} ${rawTag}`.toLowerCase());
 
                 html += `
-                    <div class="admin-post-item">
+                    <div class="admin-post-item" data-category="${categoryKey}" data-search="${searchHay}">
                         <div class="admin-post-info">
                             <h4>${title}</h4>
                             <div class="admin-post-meta">
@@ -8790,6 +8893,7 @@ ${mainContentHtml}
         });
 
         container.innerHTML = html;
+        if (typeof window.__applyAdminPostsFilter === 'function') window.__applyAdminPostsFilter();
 
         // Add Tag Edit Event Handlers
         container.querySelectorAll('.edit-tag-btn').forEach(btn => {
@@ -8850,18 +8954,25 @@ ${mainContentHtml}
         }
         if (!badge) return;
 
+        const relayDetails = document.getElementById('admin-relay-details');
+        const relayKpiPill = document.getElementById('admin-kpi-relay-pill');
+
+        let isRelayReady = false;
         if (providers.length > 0) {
             badge.textContent = `✅ Server Relay Active (${providers.join(', ')})`;
             badge.style.background = 'rgba(42, 157, 143, 0.16)';
             badge.style.color = '#2a9d8f';
+            isRelayReady = true;
         } else if (resolvedCfg.web3formsKey && RELAY_UUID_RE.test(resolvedCfg.web3formsKey)) {
             badge.textContent = '✅ Web3Forms Active (membership@mtvfc2.com)';
             badge.style.background = 'rgba(42, 157, 143, 0.16)';
             badge.style.color = '#2a9d8f';
+            isRelayReady = true;
         } else if (resolvedCfg.webhookUrl && RELAY_HTTPS_RE.test(resolvedCfg.webhookUrl)) {
             badge.textContent = '✅ Webhook Relay Active (membership@mtvfc2.com)';
             badge.style.background = 'rgba(42, 157, 143, 0.16)';
             badge.style.color = '#2a9d8f';
+            isRelayReady = true;
         } else if (resolvedCfg.formsubmitToken) {
             badge.textContent = '⚠️ FormSubmit Fallback Only (add Web3Forms / Resend)';
             badge.style.background = 'rgba(245, 158, 11, 0.16)';
@@ -8870,6 +8981,14 @@ ${mainContentHtml}
             badge.textContent = '⚠️ Paste Web3Forms Key Below';
             badge.style.background = 'rgba(245, 158, 11, 0.16)';
             badge.style.color = '#d97706';
+        }
+
+        if (relayDetails && !relayDetails.dataset.userToggled) {
+            relayDetails.open = !isRelayReady;
+        }
+        if (relayKpiPill) {
+            relayKpiPill.textContent = isRelayReady ? 'Relay Active' : 'Setup Needed';
+            relayKpiPill.className = isRelayReady ? 'admin-kpi-pill pill-live' : 'admin-kpi-pill pill-warn';
         }
     }
 
@@ -9049,8 +9168,13 @@ ${mainContentHtml}
             }
             updateAdminEmailRelayBadge(stationEmailConfig, stationEmailConfig.serverProviders);
 
+            const inqNavBadge = document.getElementById('admin-nav-count-inquiries');
+            if (inqNavBadge) inqNavBadge.textContent = String(inquiries.length);
+            const inqKpiVal = document.getElementById('admin-kpi-inquiries-val');
+            if (inqKpiVal) inqKpiVal.textContent = String(inquiries.length);
+
             if (inquiries.length === 0) {
-                container.innerHTML = `<p style="color: var(--text-secondary); text-align: center; padding: 1.5rem 0;">No website inquiries or applications received yet.</p>`;
+                container.innerHTML = `<p class="admin-empty-state">No website inquiries or applications received yet.</p>`;
                 return;
             }
 
@@ -9094,8 +9218,11 @@ ${mainContentHtml}
                     ? `<button type="button" class="btn btn-secondary resend-inquiry-btn" data-id="${id}" style="padding: 6px 12px; font-size: 0.8rem;">🔄 Retry Email</button>`
                     : '';
 
+                const deliveryState = item.emailDelivered ? 'emailed' : 'pending';
+                const inqSearchHay = escapeHtml(`${item.name || ''} ${item.email || ''} ${item.phone || ''} ${item.topic || ''} ${item.message || ''}`.toLowerCase());
+
                 html += `
-                    <div class="admin-post-item" style="flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 1.15rem;">
+                    <div class="admin-post-item admin-inquiry-item" data-delivered="${deliveryState}" data-search="${inqSearchHay}" style="flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 1.15rem;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -9130,6 +9257,7 @@ ${mainContentHtml}
             });
             html += '</div>';
             container.innerHTML = html;
+            if (typeof window.__applyAdminInquiriesFilter === 'function') window.__applyAdminInquiriesFilter();
 
             const handleDeliverInquiry = async (btn, originalLabel) => {
                 const id = btn.getAttribute('data-id');
@@ -11382,6 +11510,29 @@ document.addEventListener('keydown', (e) => {
                     `;
                 }
             }
+
+            // 5. Sync Overview KPI card and sidebar status dot
+            const wDot = document.getElementById('admin-nav-dot-weather');
+            const wPill = document.getElementById('admin-kpi-weather-pill');
+            const wVal = document.getElementById('admin-kpi-weather-val');
+            const wDesc = document.getElementById('admin-kpi-weather-desc');
+            if (status === 'force_active') {
+                const scName = SCENARIOS[scenario]?.tabName || scenario;
+                if (wDot) wDot.className = 'admin-nav-dot state-alert';
+                if (wPill) { wPill.textContent = 'LIVE ALERT'; wPill.className = 'admin-kpi-pill pill-alert'; }
+                if (wVal) wVal.textContent = 'Force Active';
+                if (wDesc) wDesc.textContent = `Active scenario: ${scName}`;
+            } else if (status === 'force_inactive') {
+                if (wDot) wDot.className = 'admin-nav-dot state-off';
+                if (wPill) { wPill.textContent = 'Standby'; wPill.className = 'admin-kpi-pill'; }
+                if (wVal) wVal.textContent = 'Deactivated';
+                if (wDesc) wDesc.textContent = 'Standard calm website mode';
+            } else {
+                if (wDot) wDot.className = 'admin-nav-dot state-live';
+                if (wPill) { wPill.textContent = 'Monitoring'; wPill.className = 'admin-kpi-pill pill-live'; }
+                if (wVal) wVal.textContent = 'Auto-Detect';
+                if (wDesc) wDesc.textContent = 'NWS Somerset County Zone NJZ010';
+            }
         }
 
         // Read stored configuration immediately
@@ -11842,6 +11993,32 @@ document.addEventListener('keydown', (e) => {
                     statusPill.style.background = 'rgba(100, 116, 139, 0.16)';
                     statusPill.style.color = '#64748b';
                 }
+            }
+
+            // Sync Overview KPI card and sidebar status dot
+            const annDot = document.getElementById('admin-nav-dot-ann');
+            const annPill = document.getElementById('admin-kpi-ann-pill');
+            const annVal = document.getElementById('admin-kpi-ann-val');
+            const annDesc = document.getElementById('admin-kpi-ann-desc');
+            if (st === 'live') {
+                if (annDot) annDot.className = 'admin-nav-dot state-live';
+                if (annPill) { annPill.textContent = 'LIVE'; annPill.className = 'admin-kpi-pill pill-live'; }
+                if (annVal) annVal.textContent = 'Active';
+            } else if (st === 'scheduled') {
+                if (annDot) annDot.className = 'admin-nav-dot state-live';
+                if (annPill) { annPill.textContent = 'Scheduled'; annPill.className = 'admin-kpi-pill pill-warn'; }
+                if (annVal) annVal.textContent = 'Scheduled';
+            } else if (st === 'expired') {
+                if (annDot) annDot.className = 'admin-nav-dot state-off';
+                if (annPill) { annPill.textContent = 'Ended'; annPill.className = 'admin-kpi-pill'; }
+                if (annVal) annVal.textContent = 'Expired';
+            } else {
+                if (annDot) annDot.className = 'admin-nav-dot state-off';
+                if (annPill) { annPill.textContent = 'Hidden'; annPill.className = 'admin-kpi-pill'; }
+                if (annVal) annVal.textContent = 'Turned Off';
+            }
+            if (annDesc) {
+                annDesc.textContent = draft.headline ? draft.headline : 'Manage banner message & links';
             }
 
             const posLabel = draft.position === 'bottom-popup'

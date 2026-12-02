@@ -9,42 +9,20 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- Quill WYSIWYG Editor CSS -->
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-    <style>
-        .ql-toolbar.ql-snow, .ql-container.ql-snow {
-            border-color: #cbd5e1 !important;
-            font-family: 'Inter', sans-serif;
-            background: #ffffff;
-        }
-        .ql-snow .ql-stroke {
-            stroke: #334155 !important;
-        }
-        .ql-snow .ql-fill, .ql-snow .ql-stroke.ql-fill {
-            fill: #334155 !important;
-        }
-        .ql-snow .ql-picker {
-            color: #334155 !important;
-        }
-        .ql-editor.ql-blank::before {
-            color: #94a3b8 !important;
-        }
-        #editor-container {
-            color: #0f172a !important;
-        }
-    </style>
-    
+
     <script>
         (function() {
             try {
-                var t = localStorage.getItem('station46_theme') || 
-                        (document.cookie.match(/(?:^|;)\s*station46_theme=([^;]+)/) || [])[1] || 
+                var t = localStorage.getItem('station46_theme') ||
+                        (document.cookie.match(/(?:^|;)\s*station46_theme=([^;]+)/) || [])[1] ||
                         (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
                 document.documentElement.setAttribute('data-theme', t);
                 document.documentElement.style.colorScheme = t;
@@ -90,7 +68,7 @@
     <link rel="stylesheet" href="styles.css?v=131">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer data-turnstile-api="true"></script>
 </head>
-<body>
+<body class="admin-portal-page">
     <!-- Civic Top Utility Bar -->
     <div class="top-bar">
         <div class="top-bar-container">
@@ -129,7 +107,7 @@
                     <span class="subtitle">Montgomery Township, Somerset County, NJ</span>
                 </div>
             </a>
-            
+
             <div class="nav-links">
                 <a href="index.html" class="nav-link">Home</a>
                 <a href="membership.html" class="nav-link">Membership</a>
@@ -141,11 +119,11 @@
                     </div>
                 </div>
                 <a href="apparatus.html" class="nav-link">Apparatus</a>
-                <a href="news.html" class="nav-link">News & Calls</a>
+                <a href="news.html" class="nav-link">News &amp; Calls</a>
                 <a href="santa.html" class="nav-link">Operation Santa</a>
                 <a href="index.html#donate" class="nav-link nav-btn-donate">Donate</a>
             </div>
-            
+
             <button class="mobile-menu-btn" aria-label="Toggle menu">
                 <span></span>
                 <span></span>
@@ -154,502 +132,948 @@
         </div>
     </nav>
 
-
-
     <main>
-        <section class="section admin-main-section" style="padding: 3rem 0 5rem;">
-            <div class="container">
-                
+        <section class="section admin-main-section">
+            <div class="container admin-portal-container">
+
                 <!-- Login View -->
                 <div class="admin-form-container glass-card fade-in" id="admin-login-view">
-                    <h2>MTVFC #2 Login</h2>
-                    <p>Enter your administrative credentials to manage posts.</p>
-                    
+                    <div class="admin-login-brand">
+                        <img src="logo.png" alt="MTVFC #2 Crest" class="admin-login-crest">
+                        <span class="admin-login-eyebrow">Station 46 Command Portal</span>
+                        <h2>MTVFC #2 Login</h2>
+                        <p>Sign in with your administrative credentials to manage alerts, posts, pages, media, and inquiries.</p>
+                    </div>
+
                     <div class="error-message" id="login-error-msg">Incorrect username or password. Please try again.</div>
-                    
-                    <form style="padding: 0; background: none; border: none; box-shadow: none;" id="admin-login-form">
-                        <div class="form-group" style="margin-bottom: 1.25rem;">
-                            <input type="text" id="admin-username" placeholder="Username" required>
+
+                    <form class="admin-login-form-clean" id="admin-login-form">
+                        <div class="admin-field">
+                            <label for="admin-username" class="admin-field-label">Username</label>
+                            <input type="text" id="admin-username" class="admin-input" placeholder="Enter admin username" autocomplete="username" required>
                         </div>
-                        <div class="form-group" style="margin-bottom: 1.75rem;">
-                            <input type="password" id="admin-password" placeholder="Password" required>
+                        <div class="admin-field">
+                            <label for="admin-password" class="admin-field-label">Password</label>
+                            <div class="admin-password-wrap">
+                                <input type="password" id="admin-password" class="admin-input" placeholder="Enter password" autocomplete="current-password" required>
+                                <button type="button" class="admin-password-toggle" id="admin-password-toggle" aria-label="Show password" title="Show or hide password">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                </button>
+                            </div>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100" style="padding: 13px; font-weight: 700; width: 100%;">Log In</button>
+                        <button type="submit" class="btn btn-primary admin-login-submit">Sign In to Admin Portal</button>
                     </form>
 
-                    <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); text-align: center;">
-                        <a href="santa.html" class="btn btn-admin-action" style="width: 100%; padding: 11px 20px;">
-                            🎅 Go to Operation Santa Page
+                    <div class="admin-login-footer">
+                        <a href="santa.html" class="btn btn-admin-action admin-login-santa-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                            <span>Go to Operation Santa Page</span>
                         </a>
                     </div>
                 </div>
-                
+
                 <!-- Logged In Dashboard View -->
                 <div class="admin-dashboard fade-in" id="admin-dashboard-view" style="display: none;">
-                    <div class="admin-dashboard-header">
-                        <div class="admin-welcome-wrap">
-                            <h2 id="admin-welcome-heading" contenteditable="true" spellcheck="false" title="Click to edit greeting">Welcome, Administrator</h2>
-                            <button type="button" id="admin-welcome-edit-hint" class="admin-welcome-edit-btn" title="Click to edit greeting" aria-label="Edit greeting">✏️</button>
+
+                    <!-- Clean Top Command Header -->
+                    <header class="admin-dashboard-header">
+                        <div class="admin-header-identity">
+                            <div class="admin-header-eyebrow">
+                                <span class="admin-status-dot online" aria-hidden="true"></span>
+                                <span>Station 46 Admin Command Center</span>
+                            </div>
+                            <div class="admin-welcome-wrap">
+                                <h2 id="admin-welcome-heading" contenteditable="true" spellcheck="false" title="Click to edit greeting">Welcome, Administrator</h2>
+                                <button type="button" id="admin-welcome-edit-hint" class="admin-welcome-edit-btn" title="Click to edit greeting" aria-label="Edit greeting">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                </button>
+                            </div>
                         </div>
+
                         <div class="admin-header-actions">
-                            <button type="button" class="btn btn-admin-action" id="admin-header-new-page-btn">📄 New Page</button>
-                            <button type="button" class="btn btn-admin-action" id="admin-header-photos-btn">📷 Photos &amp; Media</button>
-                            <a href="apparatus.html" class="btn btn-admin-action">🚒 Apparatus</a>
-                            <a href="retired-apparatus.html" class="btn btn-admin-action">🏛️ Retired Fleet</a>
-                            <a href="about.html#station-sliders-section" class="btn btn-admin-action">📊 Call Volume</a>
-                            <a href="about.html#roster" class="btn btn-admin-action">👥 Manage Roster</a>
-                            <a href="santa.html" class="btn btn-admin-action">🎅 Santa Page</a>
-                            <button type="button" class="btn btn-admin-action" id="admin-header-announcement-btn" onclick="var el=document.getElementById('admin-announcement-card');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});">📢 Banner Bar</button>
-                            <button type="button" class="btn btn-admin-action" id="admin-header-storm-hub-btn" onclick="if(window.Station46Weather)window.Station46Weather.openHub();">⚡ Storm Hub</button>
-                            <button type="button" class="btn btn-admin-git" id="admin-force-git-push-btn">💾 Push to Git</button>
-                            <a href="news.html" class="btn btn-admin-action">View Feed</a>
-                            <button type="button" class="btn btn-admin-logout" id="admin-logout-btn">Log Out</button>
-                        </div>
-                    </div>
-
-                    <!-- Station 46 Weather & Storm Mode Command Center -->
-                    <div class="glass-card" id="admin-weather-card" style="margin-bottom: 2rem; border-left: 5px solid var(--fire-red); padding: 1.75rem;">
-                        <!-- Header -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(179, 33, 43, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">⛈️</div>
-                                <div>
-                                    <h3 style="margin: 0; font-size: 1.2rem; color: var(--navy-blue); font-weight: 800;">Storm Mode & Emergency Weather Center</h3>
-                                    <p style="margin: 0; font-size: 0.84rem; color: var(--text-secondary);">Direct Station 46 website activation & National Weather Service integration</p>
-                                </div>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <button type="button" id="admin-test-storm-hub-btn" class="btn btn-admin-action" style="padding: 7px 15px; font-size: 0.82rem; height: auto;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                    <span>Preview Safety Hub</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Status Banner Container -->
-                        <div id="admin-weather-status-banner-wrap">
-                            <div class="admin-weather-status-auto">
-                                <span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0;"></span>
-                                <span><strong>🟢 Automatic NWS Detection Active:</strong> The website continuously monitors live National Weather Service watches, warnings, and upcoming forecasts for Somerset County (Zone NJZ010). It automatically activates whenever severe weather occurs.</span>
-                            </div>
-                        </div>
-
-                        <!-- Activation Controls Form -->
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <!-- Left: Mode and Scenario Selection -->
-                            <div style="display: flex; flex-direction: column; gap: 1rem;">
-                                <div>
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-blue);">
-                                        Website Mode Toggle:
-                                    </label>
-                                    <div class="storm-toggle-group" id="admin-storm-toggle-group">
-                                        <button type="button" class="storm-toggle-btn active" data-mode="force_active" id="admin-toggle-active" title="Force Storm Mode ON for all website visitors">
-                                            <span>Force Active</span>
-                                        </button>
-                                        <button type="button" class="storm-toggle-btn" data-mode="auto" id="admin-toggle-auto" title="Automatic activation during NWS watches & warnings">
-                                            <span>🟢 Auto-Detect</span>
-                                        </button>
-                                        <button type="button" class="storm-toggle-btn" data-mode="force_inactive" id="admin-toggle-inactive" title="Deactivate and keep website in standard calm mode">
-                                            <span>⚪ Deactivate</span>
-                                        </button>
-                                    </div>
-                                    <input type="hidden" id="admin-storm-status-select" value="force_active">
-                                </div>
-
-                                <div>
-                                    <label for="admin-storm-scenario-select" style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">
-                                        Scenario / Severe Weather Type:
-                                    </label>
-                                    <select id="admin-storm-scenario-select" style="width: 100%; padding: 10px 12px; border-radius: 6px; border: 1.5px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-family: inherit; font-size: 0.9rem;">
-                                        <option value="flood" selected>🌊 Flood Watch / Flash Flood Warning (Bedens Brook / Millstone)</option>
-                                        <option value="tornado">🌪️ Tornado Warning (Critical Danger - Immediate Shelter)</option>
-                                        <option value="thunderstorm">⚡ Severe Thunderstorm Watch (High Winds, Lightning, Hail)</option>
-                                        <option value="winter">❄️ Winter Storm & Freezing Ice Watch</option>
-                                        <option value="wires">🔌 High Wind & Downed Power Lines Advisory</option>
-                                        <option value="upcoming">⛈️ Approaching Storm in Forecast Outlook</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label for="admin-storm-title-input" style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">
-                                        Custom Alert Headline (Optional):
-                                    </label>
-                                    <input type="text" id="admin-storm-title-input" placeholder="Leave blank for automatic NWS headline" style="width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-family: inherit; font-size: 0.88rem; box-sizing: border-box;">
-                                </div>
-                            </div>
-
-                            <!-- Right: Custom Station Bulletin / Notice -->
-                            <div style="display: flex; flex-direction: column;">
-                                <label for="admin-storm-notice-input" style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">
-                                    Custom Station 46 Community Advisory (Displayed in Safety Hub):
-                                </label>
-                                <textarea id="admin-storm-notice-input" rows="7" placeholder="e.g. Station 46 volunteers are staffed at the firehouse. Please avoid low-lying sections of Route 518 near Bedens Brook. If you see downed wires, stay at least 30 feet back and dial 911." style="width: 100%; height: 100%; min-height: 140px; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-family: inherit; font-size: 0.88rem; line-height: 1.5; resize: vertical; box-sizing: border-box;"></textarea>
-                            </div>
-                        </div>
-
-                        <!-- Action Buttons Bar -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <button type="button" id="admin-save-activate-btn" class="btn" style="background: linear-gradient(135deg, #b3212b 0%, #9b1b24 100%); color: #ffffff; font-weight: 700; font-size: 0.9rem; padding: 11px 22px; border-radius: 4px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(179, 33, 43, 0.3);">
-                                    <span>ACTIVATE STORM MODE FOR ALL VISITORS</span>
-                                </button>
-                                <button type="button" id="admin-set-auto-btn" class="btn btn-admin-action" style="padding: 10px 18px; font-size: 0.88rem; height: auto;">
-                                    <span>🟢 Switch to Auto-Detect</span>
-                                </button>
-                                <button type="button" id="admin-deactivate-btn" class="btn btn-admin-action btn-admin-standby" style="padding: 10px 18px; font-size: 0.88rem; height: auto;">
-                                    <span>⏹️ Deactivate</span>
-                                </button>
-                            </div>
-                            <div id="admin-weather-sync-indicator" style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;">
-                                <span>Changes sync immediately across all pages and visitors.</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Site Announcement & Pop-Up Bar Command Center -->
-                    <div class="glass-card" id="admin-announcement-card" style="margin-bottom: 2rem; border-left: 5px solid #15803d; padding: 1.75rem;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.15rem;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(21, 128, 61, 0.14); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">📢</div>
-                                <div>
-                                    <h3 style="margin: 0; font-size: 1.2rem; color: var(--navy-blue); font-weight: 800;">Site Announcement &amp; Pop-Up Bar Command Center</h3>
-                                    <p style="margin: 0; font-size: 0.84rem; color: var(--text-secondary);">Create, customize, schedule, and publish highlighted announcement bars or floating pop-ups with custom text &amp; action links across the website</p>
-                                </div>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <span id="admin-ann-status-pill" style="font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(21, 128, 61, 0.14); color: #15803d;">🟢 LIVE</span>
-                                <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-admin-action" style="padding: 7px 14px; font-size: 0.82rem; height: auto;">👁️ View on Homepage</a>
-                            </div>
-                        </div>
-
-                        <!-- Quick-Load Presets -->
-                        <div class="admin-ann-presets" id="admin-ann-presets">
-                            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);">Quick Templates:</span>
-                            <button type="button" class="admin-ann-preset-btn" data-preset="santa">🎅 Operation Santa (Green)</button>
-                            <button type="button" class="admin-ann-preset-btn" data-preset="recruiting">🚒 Volunteer Recruitment (Red)</button>
-                            <button type="button" class="admin-ann-preset-btn" data-preset="openhouse">🔥 Community Open House (Navy)</button>
-                            <button type="button" class="admin-ann-preset-btn" data-preset="donate">💛 Annual Fund Drive (Gold)</button>
-                        </div>
-
-                        <!-- Live Preview -->
-                        <div class="admin-ann-preview-shell">
-                            <div class="admin-ann-preview-label">
-                                <span>Live Visitor Preview</span>
-                                <span id="admin-ann-preview-meta" style="font-weight: 600; text-transform: none; letter-spacing: 0;">Theme: Green • Placement: Top Banner • Scope: Homepage</span>
-                            </div>
-                            <div id="admin-ann-live-preview-wrap"></div>
-                        </div>
-
-                        <!-- Enable / Disable Toggle -->
-                        <div style="margin-bottom: 1.25rem;">
-                            <label style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-blue);">
-                                Pop-Up / Banner Visibility:
-                            </label>
-                            <div class="storm-toggle-group" id="admin-ann-enabled-group" style="max-width: 440px;">
-                                <button type="button" class="storm-toggle-btn active" data-enabled="true" id="admin-ann-enable-btn">
-                                    <span>🟢 Active (Live on Site)</span>
-                                </button>
-                                <button type="button" class="storm-toggle-btn" data-enabled="false" id="admin-ann-disable-toggle-btn">
-                                    <span>⚪ Hidden (Turned Off)</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Message Content -->
-                        <div style="display: grid; grid-template-columns: minmax(140px, 0.55fr) minmax(200px, 1fr) minmax(240px, 1.5fr); gap: 1rem; margin-bottom: 1.25rem;">
-                            <div>
-                                <label for="admin-ann-icon-input" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">Icon / Emoji:</label>
-                                <input type="text" id="admin-ann-icon-input" placeholder="e.g. 🎅" style="width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box;">
-                                <div class="admin-ann-emoji-bar" id="admin-ann-emoji-bar">
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="🎅">🎅</button>
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="🎄">🎄</button>
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="🚒">🚒</button>
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="📢">📢</button>
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="📅">📅</button>
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="⚠️">⚠️</button>
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="💛">💛</button>
-                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="">Clear</button>
-                                </div>
-                            </div>
-                            <div>
-                                <label for="admin-ann-headline-input" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">Bold Headline:</label>
-                                <input type="text" id="admin-ann-headline-input" placeholder="e.g. Operation Santa 2026 is Here!" style="width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box;">
-                            </div>
-                            <div>
-                                <label for="admin-ann-message-input" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">Announcement Message:</label>
-                                <input type="text" id="admin-ann-message-input" placeholder="e.g. Gift Drop-Off: Dec 14–16 (5–9 PM) • Delivery Day: Sun, Dec 20" style="width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box;">
-                            </div>
-                        </div>
-
-                        <!-- Dynamic Action Links & Buttons Builder -->
-                        <div style="margin-bottom: 1.35rem;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
-                                <label style="font-size: 0.85rem; font-weight: 700; color: var(--navy-blue);">Action Links / Buttons (Optional — Add One or Multiple):</label>
-                                <button type="button" id="admin-ann-add-link-btn" class="btn btn-admin-action" style="padding: 6px 14px; font-size: 0.82rem; height: auto;">➕ Add Link Button</button>
-                            </div>
-                            <datalist id="admin-ann-url-suggestions">
-                                <option value="santa.html"></option>
-                                <option value="santa.html#form"></option>
-                                <option value="santa.html#dates"></option>
-                                <option value="santa.html#districts"></option>
-                                <option value="membership.html"></option>
-                                <option value="membership.html#membership-form-section"></option>
-                                <option value="juniors.html"></option>
-                                <option value="news.html"></option>
-                                <option value="apparatus.html"></option>
-                                <option value="about.html"></option>
-                                <option value="history.html"></option>
-                                <option value="index.html#donate"></option>
-                                <option value="index.html#join"></option>
-                                <option value="https://www.paypal.com/donate/?hosted_button_id=UE3Z2VCQBT8YJ"></option>
-                            </datalist>
-                            <div id="admin-ann-links-list"></div>
-                        </div>
-
-                        <!-- Appearance, Placement, Page Targeting & Schedule -->
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 1.35rem;">
-                            <!-- Theme & Custom Colors -->
-                            <div>
-                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-blue);">Color Theme:</label>
-                                <div class="admin-ann-theme-grid" id="admin-ann-theme-group">
-                                    <button type="button" class="admin-ann-theme-btn active" data-theme="green"><span class="admin-ann-swatch" style="background: #15803d;"></span>Green</button>
-                                    <button type="button" class="admin-ann-theme-btn" data-theme="red"><span class="admin-ann-swatch" style="background: #9b1b24;"></span>Fire Red</button>
-                                    <button type="button" class="admin-ann-theme-btn" data-theme="navy"><span class="admin-ann-swatch" style="background: #1e3a5f;"></span>Navy</button>
-                                    <button type="button" class="admin-ann-theme-btn" data-theme="gold"><span class="admin-ann-swatch" style="background: #b45309;"></span>Gold</button>
-                                    <button type="button" class="admin-ann-theme-btn" data-theme="teal"><span class="admin-ann-swatch" style="background: #0f766e;"></span>Teal</button>
-                                    <button type="button" class="admin-ann-theme-btn" data-theme="custom"><span class="admin-ann-swatch" style="background: conic-gradient(#15803d, #fcd34d, #9b1b24, #1e3a5f);"></span>Custom</button>
-                                </div>
-                                <div id="admin-ann-custom-colors-wrap" class="admin-ann-custom-colors" style="display: none;">
-                                    <label class="admin-ann-color-item"><span>Bg Start</span><input type="color" id="admin-ann-color-bg1" value="#14532d"></label>
-                                    <label class="admin-ann-color-item"><span>Bg End</span><input type="color" id="admin-ann-color-bg2" value="#15803d"></label>
-                                    <label class="admin-ann-color-item"><span>Text</span><input type="color" id="admin-ann-color-text" value="#ffffff"></label>
-                                    <label class="admin-ann-color-item"><span>Accent</span><input type="color" id="admin-ann-color-accent" value="#fcd34d"></label>
-                                </div>
-                            </div>
-
-                            <!-- Placement & Behavior -->
-                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                                <div>
-                                    <label for="admin-ann-position-select" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">Display Mode / Position:</label>
-                                    <select id="admin-ann-position-select" style="width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-size: 0.88rem;">
-                                        <option value="below-nav">Top Banner (Below Navbar)</option>
-                                        <option value="top-sticky">Sticky Top Banner (Follows Scroll)</option>
-                                        <option value="bottom-popup">Floating Pop-Up Bar (Bottom of Screen)</option>
-                                    </select>
-                                </div>
-                                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-primary); cursor: pointer;">
-                                    <input type="checkbox" id="admin-ann-dismissible-check" checked style="width: 16px; height: 16px; accent-color: #15803d;">
-                                    <span>Allow visitors to close / dismiss (×)</span>
-                                </label>
-                                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-primary); cursor: pointer;">
-                                    <input type="checkbox" id="admin-ann-pulse-check" style="width: 16px; height: 16px; accent-color: #15803d;">
-                                    <span>Show pulsing live indicator dot</span>
-                                </label>
-                            </div>
-
-                            <!-- Page Visibility & Schedule -->
-                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                                <div>
-                                    <label for="admin-ann-scope-select" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--navy-blue);">Show On Pages:</label>
-                                    <select id="admin-ann-scope-select" style="width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-size: 0.88rem;">
-                                        <option value="home">Homepage Only (index.html)</option>
-                                        <option value="all">All Website Pages</option>
-                                        <option value="custom">Specific Pages...</option>
-                                    </select>
-                                    <div id="admin-ann-pages-wrap" class="admin-ann-pages-grid" style="display: none;">
-                                        <label><input type="checkbox" value="index.html"> Homepage</label>
-                                        <label><input type="checkbox" value="santa.html"> Operation Santa</label>
-                                        <label><input type="checkbox" value="news.html"> News &amp; Calls</label>
-                                        <label><input type="checkbox" value="membership.html"> Membership</label>
-                                        <label><input type="checkbox" value="juniors.html"> Junior Program</label>
-                                        <label><input type="checkbox" value="about.html"> About Us</label>
-                                        <label><input type="checkbox" value="history.html"> History</label>
-                                        <label><input type="checkbox" value="apparatus.html"> Apparatus</label>
-                                        <label><input type="checkbox" value="retired-apparatus.html"> Retired Fleet</label>
-                                    </div>
-                                </div>
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                                    <div>
-                                        <label for="admin-ann-start-input" style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: var(--text-secondary);">Start Date (Optional):</label>
-                                        <input type="datetime-local" id="admin-ann-start-input" style="width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-size: 0.8rem; box-sizing: border-box;">
-                                    </div>
-                                    <div>
-                                        <label for="admin-ann-end-input" style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: var(--text-secondary);">End Date (Optional):</label>
-                                        <input type="datetime-local" id="admin-ann-end-input" style="width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); font-size: 0.8rem; box-sizing: border-box;">
-                                    </div>
-                                </div>
-                                <div>
-                                    <button type="button" id="admin-ann-clear-schedule-btn" class="admin-ann-icon-btn">Clear Schedule</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Save & Publish Action Bar -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <button type="button" id="admin-ann-save-btn" class="btn" style="background: linear-gradient(135deg, #15803d 0%, #166534 100%); color: #ffffff; font-weight: 800; font-size: 0.9rem; padding: 11px 22px; border-radius: 6px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);">
-                                    <span>💾 Save &amp; Publish Live to Website</span>
-                                </button>
-                                <button type="button" id="admin-ann-disable-btn" class="btn btn-admin-action btn-admin-standby" style="padding: 10px 18px; font-size: 0.88rem; height: auto;">
-                                    <span>⏹️ Turn Off / Hide Bar</span>
-                                </button>
-                            </div>
-                            <div id="admin-ann-sync-indicator" style="font-size: 0.8rem; color: var(--text-secondary);">
-                                Syncs directly to <code>data/announcement_bar.json</code> via GitHub so all visitors see updates right away.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Website Pages & Navigation Command Center -->
-                    <div class="glass-card" id="admin-pages-management-card" style="margin-bottom: 2rem; border-left: 5px solid #2563eb; padding: 1.75rem;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(37, 99, 235, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">📄</div>
-                                <div>
-                                    <h3 style="margin: 0; font-size: 1.2rem; color: var(--navy-blue); font-weight: 800;">Website Pages &amp; Navigation</h3>
-                                    <p style="margin: 0; font-size: 0.84rem; color: var(--text-secondary);">Create new pages, add civic sections, and edit live page layouts</p>
-                                </div>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <button type="button" id="admin-add-new-page-btn" class="btn btn-primary" style="padding: 9px 18px; font-size: 0.85rem; font-weight: 700;">
-                                    ➕ Create New Page
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="admin-pages-list-container" class="admin-pages-list">
-                            <!-- Populated dynamically by script.js -->
-                        </div>
-                    </div>
-
-                    <!-- Station Media & Photos Command Center -->
-                    <div class="glass-card" id="admin-media-management-card" style="margin-bottom: 2rem; border-left: 5px solid #10b981; padding: 1.75rem;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">📷</div>
-                                <div>
-                                    <h3 style="margin: 0; font-size: 1.2rem; color: var(--navy-blue); font-weight: 800;">Station Media &amp; Image Assets</h3>
-                                    <p style="margin: 0; font-size: 0.84rem; color: var(--text-secondary);">Upload images directly to the GitHub repository and manage official station media</p>
-                                </div>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <button type="button" id="admin-open-photo-library-btn" class="btn btn-admin-action" style="padding: 9px 18px; font-size: 0.85rem; font-weight: 600;">
-                                    🖼️ Browse Photo Library
-                                </button>
-                                <button type="button" id="admin-quick-upload-photo-btn" class="btn btn-primary" style="padding: 9px 18px; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                                    🚀 Upload Image to GitHub
-                                </button>
-                            </div>
-                        </div>
-
-                        <div style="background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.4); border-radius: 8px; padding: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-                            <div style="font-size: 0.88rem; color: var(--text-secondary); max-width: 600px;">
-                                <strong style="color: var(--navy-blue);">⚡ Direct GitHub Sync:</strong> Uploaded images are committed straight into the repository root via Cloudflare. They become clean permanent filenames (e.g. <code>utility46.jpg</code>) available to all pages without bloating browser storage.
-                            </div>
-                            <button type="button" id="admin-card-open-uploader-btn" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.85rem; font-weight: 700;">
-                                ☁️ Open Image Uploader
+                            <a href="news.html" class="btn btn-admin-action">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                <span>View Feed</span>
+                            </a>
+                            <button type="button" class="btn btn-admin-git" id="admin-force-git-push-btn">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                <span>Push to Git</span>
+                            </button>
+                            <button type="button" class="btn btn-admin-logout" id="admin-logout-btn">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                <span>Log Out</span>
                             </button>
                         </div>
-                    </div>
-                    
-                    <div class="admin-dashboard-grid">
-                        
-                        <!-- Left Column: Create Post Form -->
-                        <div class="glass-card admin-form">
-                            <h3>Publish a New Update</h3>
-                            
-                            <div class="error-message" id="post-error-msg">All fields except image are required.</div>
-                            <div class="success-message" id="post-success-msg">Post successfully published!</div>
-                            
-                            <form id="admin-publish-form">
-                                <div class="form-group">
-                                    <input type="text" id="post-title" placeholder="Post Title" required>
+                    </header>
+
+                    <!-- Workspace Layout: Sidebar Navigation + Main Panel Area -->
+                    <div class="admin-workspace">
+
+                        <!-- Structured Left Sidebar Navigation -->
+                        <aside class="admin-sidebar" aria-label="Admin Portal Navigation">
+                            <div class="admin-sidebar-section">
+                                <div class="admin-sidebar-label">Dashboard</div>
+                                <nav class="admin-nav-list" role="tablist" aria-label="Admin Sections">
+                                    <button type="button" class="admin-nav-item active" data-admin-tab="overview" role="tab" aria-selected="true">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Overview</span>
+                                    </button>
+
+                                    <button type="button" class="admin-nav-item" data-admin-tab="posts" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                                        </span>
+                                        <span class="admin-nav-text">News &amp; Posts</span>
+                                        <span class="admin-nav-badge" id="admin-nav-count-posts">0</span>
+                                    </button>
+
+                                    <button type="button" class="admin-nav-item" data-admin-tab="inquiries" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Inquiries &amp; Inbox</span>
+                                        <span class="admin-nav-badge" id="admin-nav-count-inquiries">0</span>
+                                    </button>
+
+                                    <button type="button" class="admin-nav-item" data-admin-tab="announcement" id="admin-header-announcement-btn" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Announcement Bar</span>
+                                        <span class="admin-nav-dot" id="admin-nav-dot-ann" title="Announcement Bar Status"></span>
+                                    </button>
+
+                                    <button type="button" class="admin-nav-item" data-admin-tab="weather" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"></path><polyline points="13 11 9 17 15 17 11 23"></polyline></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Storm &amp; Weather</span>
+                                        <span class="admin-nav-dot" id="admin-nav-dot-weather" title="Storm Mode Status"></span>
+                                    </button>
+
+                                    <button type="button" class="admin-nav-item" data-admin-tab="pages" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Pages &amp; Nav</span>
+                                        <span class="admin-nav-badge" id="admin-nav-count-pages">8</span>
+                                    </button>
+
+                                    <button type="button" class="admin-nav-item" data-admin-tab="media" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Media &amp; Photos</span>
+                                    </button>
+
+                                    <button type="button" class="admin-nav-item admin-nav-item-all" data-admin-tab="all" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Show All Panels</span>
+                                    </button>
+                                </nav>
+                            </div>
+
+                            <div class="admin-sidebar-divider"></div>
+
+                            <div class="admin-sidebar-section">
+                                <div class="admin-sidebar-label">Quick Tools</div>
+                                <div class="admin-sidebar-tools">
+                                    <button type="button" class="admin-sidebar-link" id="admin-header-new-page-btn">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                                        <span>New Page</span>
+                                    </button>
+                                    <button type="button" class="admin-sidebar-link" id="admin-header-photos-btn">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                        <span>Photos &amp; Media</span>
+                                    </button>
+                                    <button type="button" class="admin-sidebar-link" id="admin-header-storm-hub-btn" onclick="if(window.Station46Weather)window.Station46Weather.openHub();">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                        <span>Open Storm Hub</span>
+                                    </button>
                                 </div>
-                                
-                                <div class="form-group">
-                                    <select id="post-category" required>
-                                        <option value="" disabled selected>Select Category</option>
-                                        <option value="news">News & Events</option>
-                                        <option value="calls">Fire Calls</option>
-                                    </select>
+                            </div>
+
+                            <div class="admin-sidebar-divider"></div>
+
+                            <div class="admin-sidebar-section">
+                                <div class="admin-sidebar-label">Edit Live Site Pages</div>
+                                <div class="admin-sidebar-tools">
+                                    <a href="apparatus.html" class="admin-sidebar-link">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                                        <span>Apparatus</span>
+                                    </a>
+                                    <a href="retired-apparatus.html" class="admin-sidebar-link">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
+                                        <span>Retired Fleet</span>
+                                    </a>
+                                    <a href="about.html#station-sliders-section" class="admin-sidebar-link">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                                        <span>Call Volume</span>
+                                    </a>
+                                    <a href="about.html#roster" class="admin-sidebar-link">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                        <span>Manage Roster</span>
+                                    </a>
+                                    <a href="santa.html" class="admin-sidebar-link">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        <span>Operation Santa</span>
+                                    </a>
                                 </div>
-                                
-                                <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                                        <label for="post-is-new" style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--navy-blue); font-size: 0.95rem; user-select: none;">
-                                            <input type="checkbox" id="post-is-new" style="width: 17px; height: 17px; cursor: pointer; accent-color: #10b981;">
-                                            <span>Add <strong>Badge / Tag</strong></span>
-                                        </label>
-                                        <div id="post-tag-input-container" style="display: none; align-items: center; gap: 6px; flex: 1; min-width: 180px;">
-                                            <input type="text" id="post-tag-text" placeholder="Tag text (e.g. NEW, UPDATE, ALERT)" value="NEW" style="padding: 6px 10px; font-size: 0.85rem; border-radius: 4px; border: 1px solid #cbd5e1; width: 100%;">
+                            </div>
+                        </aside>
+
+                        <!-- Main Workspace Panel Area -->
+                        <div class="admin-workspace-main">
+
+                            <!-- OVERVIEW PANEL -->
+                            <section class="admin-panel active" id="admin-panel-overview" data-admin-panel="overview">
+                                <div class="admin-overview-intro">
+                                    <div>
+                                        <h3 class="admin-section-title">Command Overview</h3>
+                                        <p class="admin-section-subtitle">Live status of Station 46 alerts, announcements, published content, and community inquiries. Select any card to jump directly to its controls.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-admin-action admin-overview-all-btn" data-jump-tab="all">
+                                        <span>View All Sections</span>
+                                    </button>
+                                </div>
+
+                                <!-- Live KPI Status Cards -->
+                                <div class="admin-kpi-grid">
+                                    <button type="button" class="admin-kpi-card kpi-weather" data-jump-tab="weather">
+                                        <div class="admin-kpi-top">
+                                            <span class="admin-kpi-label">Storm Mode</span>
+                                            <span class="admin-kpi-pill" id="admin-kpi-weather-pill">Checking...</span>
+                                        </div>
+                                        <div class="admin-kpi-value" id="admin-kpi-weather-val">Auto-Detect</div>
+                                        <div class="admin-kpi-desc" id="admin-kpi-weather-desc">NWS Somerset County Zone NJZ010</div>
+                                    </button>
+
+                                    <button type="button" class="admin-kpi-card kpi-ann" data-jump-tab="announcement">
+                                        <div class="admin-kpi-top">
+                                            <span class="admin-kpi-label">Announcement Bar</span>
+                                            <span class="admin-kpi-pill" id="admin-kpi-ann-pill">Checking...</span>
+                                        </div>
+                                        <div class="admin-kpi-value" id="admin-kpi-ann-val">Site Banner</div>
+                                        <div class="admin-kpi-desc" id="admin-kpi-ann-desc">Manage banner message &amp; links</div>
+                                    </button>
+
+                                    <button type="button" class="admin-kpi-card kpi-posts" data-jump-tab="posts">
+                                        <div class="admin-kpi-top">
+                                            <span class="admin-kpi-label">Published Posts</span>
+                                            <span class="admin-kpi-pill neutral">News &amp; Calls</span>
+                                        </div>
+                                        <div class="admin-kpi-value" id="admin-kpi-posts-val">0</div>
+                                        <div class="admin-kpi-desc">Create &amp; manage public feed updates</div>
+                                    </button>
+
+                                    <button type="button" class="admin-kpi-card kpi-inquiries" data-jump-tab="inquiries">
+                                        <div class="admin-kpi-top">
+                                            <span class="admin-kpi-label">Inquiries Inbox</span>
+                                            <span class="admin-kpi-pill" id="admin-kpi-relay-pill">Relay</span>
+                                        </div>
+                                        <div class="admin-kpi-value" id="admin-kpi-inquiries-val">—</div>
+                                        <div class="admin-kpi-desc">Membership &amp; contact submissions</div>
+                                    </button>
+
+                                    <button type="button" class="admin-kpi-card kpi-pages" data-jump-tab="pages">
+                                        <div class="admin-kpi-top">
+                                            <span class="admin-kpi-label">Website Pages</span>
+                                            <span class="admin-kpi-pill neutral">Navigation</span>
+                                        </div>
+                                        <div class="admin-kpi-value" id="admin-kpi-pages-val">8</div>
+                                        <div class="admin-kpi-desc">Built-in &amp; custom pages</div>
+                                    </button>
+                                </div>
+
+                                <!-- Quick Actions & Direct Page Editors -->
+                                <div class="admin-overview-columns">
+                                    <div class="admin-card">
+                                        <div class="admin-card-header compact">
+                                            <div>
+                                                <h4 class="admin-card-title">Common Tasks</h4>
+                                                <p class="admin-card-subtitle">Jump straight into the most frequent administrative workflows</p>
+                                            </div>
+                                        </div>
+                                        <div class="admin-quick-grid">
+                                            <button type="button" class="admin-quick-tile" data-jump-tab="posts">
+                                                <span class="admin-quick-tile-icon accent-red">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                                                </span>
+                                                <span class="admin-quick-tile-body">
+                                                    <strong>Publish News or Fire Call</strong>
+                                                    <span>Write a formatted update with cover image</span>
+                                                </span>
+                                            </button>
+
+                                            <button type="button" class="admin-quick-tile" data-jump-tab="announcement">
+                                                <span class="admin-quick-tile-icon accent-green">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+                                                </span>
+                                                <span class="admin-quick-tile-body">
+                                                    <strong>Update Announcement Bar</strong>
+                                                    <span>Customize top banner or floating pop-up</span>
+                                                </span>
+                                            </button>
+
+                                            <button type="button" class="admin-quick-tile" data-jump-tab="weather">
+                                                <span class="admin-quick-tile-icon accent-amber">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"></path><polyline points="13 11 9 17 15 17 11 23"></polyline></svg>
+                                                </span>
+                                                <span class="admin-quick-tile-body">
+                                                    <strong>Storm Mode Controls</strong>
+                                                    <span>Activate alerts or set NWS auto-detect</span>
+                                                </span>
+                                            </button>
+
+                                            <button type="button" class="admin-quick-tile" data-jump-tab="inquiries">
+                                                <span class="admin-quick-tile-icon accent-blue">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                                </span>
+                                                <span class="admin-quick-tile-body">
+                                                    <strong>Review Inquiries &amp; Relay</strong>
+                                                    <span>Reply to applicants &amp; verify email delivery</span>
+                                                </span>
+                                            </button>
+
+                                            <button type="button" class="admin-quick-tile" data-jump-tab="pages">
+                                                <span class="admin-quick-tile-icon accent-navy">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                                </span>
+                                                <span class="admin-quick-tile-body">
+                                                    <strong>Manage Pages &amp; Navigation</strong>
+                                                    <span>Open visual editor or create custom pages</span>
+                                                </span>
+                                            </button>
+
+                                            <button type="button" class="admin-quick-tile" data-jump-tab="media">
+                                                <span class="admin-quick-tile-icon accent-teal">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                                </span>
+                                                <span class="admin-quick-tile-body">
+                                                    <strong>Upload &amp; Browse Photos</strong>
+                                                    <span>Commit station images straight to GitHub</span>
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-card">
+                                        <div class="admin-card-header compact">
+                                            <div>
+                                                <h4 class="admin-card-title">Direct Site Page Shortcuts</h4>
+                                                <p class="admin-card-subtitle">Open any public page with inline edit mode ready</p>
+                                            </div>
+                                        </div>
+                                        <div class="admin-shortcuts-list">
+                                            <a href="apparatus.html" class="admin-shortcut-row">
+                                                <div>
+                                                    <strong>Active Apparatus Fleet</strong>
+                                                    <span>Edit trucks, specs, photos &amp; display order</span>
+                                                </div>
+                                                <span class="admin-shortcut-arrow">&rarr;</span>
+                                            </a>
+                                            <a href="retired-apparatus.html" class="admin-shortcut-row">
+                                                <div>
+                                                    <strong>Historic &amp; Retired Fleet</strong>
+                                                    <span>Manage legacy apparatus entries</span>
+                                                </div>
+                                                <span class="admin-shortcut-arrow">&rarr;</span>
+                                            </a>
+                                            <a href="about.html#station-sliders-section" class="admin-shortcut-row">
+                                                <div>
+                                                    <strong>Call Volume &amp; Statistics</strong>
+                                                    <span>Update annual response metrics &amp; sliders</span>
+                                                </div>
+                                                <span class="admin-shortcut-arrow">&rarr;</span>
+                                            </a>
+                                            <a href="about.html#roster" class="admin-shortcut-row">
+                                                <div>
+                                                    <strong>Station Roster</strong>
+                                                    <span>Add, reorder, or update officers &amp; members</span>
+                                                </div>
+                                                <span class="admin-shortcut-arrow">&rarr;</span>
+                                            </a>
+                                            <a href="santa.html" class="admin-shortcut-row">
+                                                <div>
+                                                    <strong>Operation Santa Page</strong>
+                                                    <span>Update dates, routes, forms &amp; event info</span>
+                                                </div>
+                                                <span class="admin-shortcut-arrow">&rarr;</span>
+                                            </a>
+                                            <a href="news.html" class="admin-shortcut-row">
+                                                <div>
+                                                    <strong>Live News &amp; Calls Feed</strong>
+                                                    <span>Preview published updates as visitors see them</span>
+                                                </div>
+                                                <span class="admin-shortcut-arrow">&rarr;</span>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
-                                
-                                <div class="form-group">
-                                    <textarea id="post-text" style="display: none;"></textarea>
-                                    <div id="editor-container" style="height: 250px; background: #ffffff; border: 1px solid #cbd5e1; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; color: var(--text-primary);"></div>
-                                </div>
-                                
-                                <div class="file-upload-wrapper">
-                                    <label class="file-upload-label">Upload Cover Image</label>
-                                    <input type="file" id="post-image" class="file-upload-input" accept="image/*">
-                                    <img id="post-image-preview" class="image-preview" src="#" alt="Preview">
-                                </div>
-                                
-                                <button type="submit" class="btn-primary w-100">Publish Update</button>
-                            </form>
-                        </div>
-                        
-                        <!-- Right Column: Manage Current Posts -->
-                        <div class="glass-card admin-posts-list">
-                            <h3>Manage Published Posts</h3>
-                            
-                            <div class="admin-posts-container" id="admin-posts-list-container">
-                                <!-- Dynamically loaded post list will go here -->
-                                <p style="color: var(--text-secondary); text-align: center; margin-top: 2rem;" id="no-admin-posts">No updates published yet. Use the form to write one.</p>
-                            </div>
-                        </div>
-                        
-                    </div>
+                            </section>
 
-                    <!-- Website Inquiries & Membership Applications Inbox -->
-                    <div class="glass-card" id="admin-inquiries-card" style="margin-top: 2rem; border-left: 5px solid #f59e0b; padding: 1.75rem;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(245, 158, 11, 0.14); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">📬</div>
-                                <div>
-                                    <h3 style="margin: 0; font-size: 1.2rem; color: var(--navy-blue); font-weight: 800;">Website Inquiries &amp; Applications Inbox</h3>
-                                    <p style="margin: 0; font-size: 0.84rem; color: var(--text-secondary);">All form submissions from the Homepage and Membership page are saved here and emailed to <code>membership@mtvfc2.com</code></p>
+                            <!-- WEATHER & STORM MODE PANEL -->
+                            <section class="admin-panel" id="admin-panel-weather" data-admin-panel="weather">
+                                <div class="glass-card admin-card admin-accent-red" id="admin-weather-card">
+                                    <div class="admin-card-header">
+                                        <div class="admin-card-heading">
+                                            <div class="admin-card-icon accent-red" aria-hidden="true">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"></path><polyline points="13 11 9 17 15 17 11 23"></polyline></svg>
+                                            </div>
+                                            <div>
+                                                <h3 class="admin-card-title">Storm Mode &amp; Emergency Weather Center</h3>
+                                                <p class="admin-card-subtitle">Direct Station 46 website activation &amp; National Weather Service integration</p>
+                                            </div>
+                                        </div>
+                                        <div class="admin-card-header-actions">
+                                            <button type="button" id="admin-test-storm-hub-btn" class="btn btn-admin-action">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                                <span>Preview Safety Hub</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Banner Container -->
+                                    <div id="admin-weather-status-banner-wrap">
+                                        <div class="admin-weather-status-auto">
+                                            <span class="admin-status-dot online" aria-hidden="true"></span>
+                                            <span><strong>Automatic NWS Detection Active:</strong> The website continuously monitors live National Weather Service watches, warnings, and upcoming forecasts for Somerset County (Zone NJZ010). It automatically activates whenever severe weather occurs.</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Activation Controls Form -->
+                                    <div class="admin-weather-grid">
+                                        <!-- Left: Mode and Scenario Selection -->
+                                        <div class="admin-stack">
+                                            <div class="admin-field">
+                                                <label class="admin-field-label">Website Mode Toggle</label>
+                                                <div class="storm-toggle-group" id="admin-storm-toggle-group">
+                                                    <button type="button" class="storm-toggle-btn active" data-mode="force_active" id="admin-toggle-active" title="Force Storm Mode ON for all website visitors">
+                                                        <span>Force Active</span>
+                                                    </button>
+                                                    <button type="button" class="storm-toggle-btn" data-mode="auto" id="admin-toggle-auto" title="Automatic activation during NWS watches &amp; warnings">
+                                                        <span>Auto-Detect</span>
+                                                    </button>
+                                                    <button type="button" class="storm-toggle-btn" data-mode="force_inactive" id="admin-toggle-inactive" title="Deactivate and keep website in standard calm mode">
+                                                        <span>Deactivate</span>
+                                                    </button>
+                                                </div>
+                                                <input type="hidden" id="admin-storm-status-select" value="force_active">
+                                            </div>
+
+                                            <div class="admin-field">
+                                                <label for="admin-storm-scenario-select" class="admin-field-label">Scenario / Severe Weather Type</label>
+                                                <select id="admin-storm-scenario-select" class="admin-select">
+                                                    <option value="flood" selected>🌊 Flood Watch / Flash Flood Warning (Bedens Brook / Millstone)</option>
+                                                    <option value="tornado">🌪️ Tornado Warning (Critical Danger - Immediate Shelter)</option>
+                                                    <option value="thunderstorm">⚡ Severe Thunderstorm Watch (High Winds, Lightning, Hail)</option>
+                                                    <option value="winter">❄️ Winter Storm &amp; Freezing Ice Watch</option>
+                                                    <option value="wires">🔌 High Wind &amp; Downed Power Lines Advisory</option>
+                                                    <option value="upcoming">⛈️ Approaching Storm in Forecast Outlook</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="admin-field">
+                                                <label for="admin-storm-title-input" class="admin-field-label">Custom Alert Headline <span class="admin-field-optional">(Optional)</span></label>
+                                                <input type="text" id="admin-storm-title-input" class="admin-input" placeholder="Leave blank for automatic NWS headline">
+                                            </div>
+                                        </div>
+
+                                        <!-- Right: Custom Station Bulletin / Notice -->
+                                        <div class="admin-field admin-field-stretch">
+                                            <label for="admin-storm-notice-input" class="admin-field-label">Custom Station 46 Community Advisory <span class="admin-field-optional">(Displayed in Safety Hub)</span></label>
+                                            <textarea id="admin-storm-notice-input" class="admin-textarea" rows="7" placeholder="e.g. Station 46 volunteers are staffed at the firehouse. Please avoid low-lying sections of Route 518 near Bedens Brook. If you see downed wires, stay at least 30 feet back and dial 911."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Buttons Bar -->
+                                    <div class="admin-card-footer">
+                                        <div class="admin-footer-btn-group">
+                                            <button type="button" id="admin-save-activate-btn" class="btn admin-btn-danger-solid">
+                                                <span>ACTIVATE STORM MODE FOR ALL VISITORS</span>
+                                            </button>
+                                            <button type="button" id="admin-set-auto-btn" class="btn btn-admin-action">
+                                                <span>Switch to Auto-Detect</span>
+                                            </button>
+                                            <button type="button" id="admin-deactivate-btn" class="btn btn-admin-action btn-admin-standby">
+                                                <span>Deactivate</span>
+                                            </button>
+                                        </div>
+                                        <div id="admin-weather-sync-indicator" class="admin-sync-note">
+                                            <span>Changes sync immediately across all pages and visitors.</span>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <button type="button" id="admin-refresh-inquiries-btn" class="btn btn-admin-action" style="padding: 8px 16px; font-size: 0.84rem; font-weight: 600;">
-                                🔄 Refresh Inbox
-                            </button>
-                        </div>
+                            </section>
 
-                        <!-- Instant Email Delivery Relay Setup -->
-                        <div style="background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border-light); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
-                                <strong style="font-size: 0.92rem; color: var(--text-heading);">📧 Direct Email Relay to <code>membership@mtvfc2.com</code></strong>
-                                <span id="admin-email-relay-status" style="font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #d97706;">⏳ Checking relay status...</span>
-                            </div>
-                            <p id="admin-email-relay-hint" style="margin: 0 0 0.75rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45;">
-                                Paste a <strong>Web3Forms Access Key</strong> (recommended — free instant key at <a href="https://web3forms.com/#start" target="_blank" rel="noopener noreferrer" style="color: var(--fire-red); text-decoration: underline;">web3forms.com</a> for <code>membership@mtvfc2.com</code>), a FormSubmit token, or a Google Apps Script / Webhook URL. Server-side <code>RESEND_API_KEY</code> / <code>BREVO_API_KEY</code> / Cloudflare <code>EMAIL</code> bindings in Cloudflare Pages are also detected automatically.
-                            </p>
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <input type="text" id="admin-web3forms-key-input" value="" placeholder="Paste Web3Forms UUID Key, FormSubmit Token, or https:// Webhook URL" style="flex: 1; min-width: 240px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-light); font-size: 0.88rem; font-family: monospace; background: var(--bg-card); color: var(--text-primary);">
-                                <button type="button" id="admin-save-web3forms-key-btn" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem; white-space: nowrap;">💾 Save Key</button>
-                                <button type="button" id="admin-test-web3forms-key-btn" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.85rem; white-space: nowrap;">📨 Send Test Email</button>
-                            </div>
-                        </div>
+                            <!-- ANNOUNCEMENT BAR PANEL -->
+                            <section class="admin-panel" id="admin-panel-announcement" data-admin-panel="announcement">
+                                <div class="glass-card admin-card admin-accent-green" id="admin-announcement-card">
+                                    <div class="admin-card-header">
+                                        <div class="admin-card-heading">
+                                            <div class="admin-card-icon accent-green" aria-hidden="true">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+                                            </div>
+                                            <div>
+                                                <h3 class="admin-card-title">Site Announcement &amp; Pop-Up Bar Command Center</h3>
+                                                <p class="admin-card-subtitle">Create, customize, schedule, and publish highlighted announcement bars or floating pop-ups across the website</p>
+                                            </div>
+                                        </div>
+                                        <div class="admin-card-header-actions">
+                                            <span id="admin-ann-status-pill" class="admin-status-pill pill-live">🟢 LIVE</span>
+                                            <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-admin-action">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                                <span>View on Homepage</span>
+                                            </a>
+                                        </div>
+                                    </div>
 
-                        <div id="admin-inquiries-list-container">
-                            <p style="color: var(--text-secondary); text-align: center; padding: 1.5rem 0;">Loading inquiries...</p>
-                        </div>
-                    </div>
-                </div>
-                
+                                    <!-- Sub-section 1: Quick Templates & Live Preview -->
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header">
+                                            <span class="admin-step-tag">1</span>
+                                            <h4>Quick Templates &amp; Live Preview</h4>
+                                        </div>
+
+                                        <div class="admin-ann-presets" id="admin-ann-presets">
+                                            <span class="admin-inline-label">Load Template:</span>
+                                            <button type="button" class="admin-ann-preset-btn" data-preset="santa">🎅 Operation Santa (Green)</button>
+                                            <button type="button" class="admin-ann-preset-btn" data-preset="recruiting">🚒 Volunteer Recruitment (Red)</button>
+                                            <button type="button" class="admin-ann-preset-btn" data-preset="openhouse">🔥 Community Open House (Navy)</button>
+                                            <button type="button" class="admin-ann-preset-btn" data-preset="donate">💛 Annual Fund Drive (Gold)</button>
+                                        </div>
+
+                                        <div class="admin-ann-preview-shell">
+                                            <div class="admin-ann-preview-label">
+                                                <span>Live Visitor Preview</span>
+                                                <span id="admin-ann-preview-meta" class="admin-ann-preview-meta-text">Theme: Green • Placement: Top Banner • Scope: Homepage</span>
+                                            </div>
+                                            <div id="admin-ann-live-preview-wrap"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Sub-section 2: Visibility & Message Content -->
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header">
+                                            <span class="admin-step-tag">2</span>
+                                            <h4>Visibility &amp; Message Content</h4>
+                                        </div>
+
+                                        <div class="admin-field" style="margin-bottom: 1.15rem;">
+                                            <label class="admin-field-label">Pop-Up / Banner Visibility</label>
+                                            <div class="storm-toggle-group admin-ann-visibility-toggle" id="admin-ann-enabled-group">
+                                                <button type="button" class="storm-toggle-btn active" data-enabled="true" id="admin-ann-enable-btn">
+                                                    <span>🟢 Active (Live on Site)</span>
+                                                </button>
+                                                <button type="button" class="storm-toggle-btn" data-enabled="false" id="admin-ann-disable-toggle-btn">
+                                                    <span>⚪ Hidden (Turned Off)</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="admin-ann-content-grid">
+                                            <div class="admin-field">
+                                                <label for="admin-ann-icon-input" class="admin-field-label">Icon / Emoji</label>
+                                                <input type="text" id="admin-ann-icon-input" class="admin-input" placeholder="e.g. 🎅">
+                                                <div class="admin-ann-emoji-bar" id="admin-ann-emoji-bar">
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="🎅">🎅</button>
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="🎄">🎄</button>
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="🚒">🚒</button>
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="📢">📢</button>
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="📅">📅</button>
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="⚠️">⚠️</button>
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="💛">💛</button>
+                                                    <button type="button" class="admin-ann-emoji-btn" data-emoji="">Clear</button>
+                                                </div>
+                                            </div>
+                                            <div class="admin-field">
+                                                <label for="admin-ann-headline-input" class="admin-field-label">Bold Headline</label>
+                                                <input type="text" id="admin-ann-headline-input" class="admin-input" placeholder="e.g. Operation Santa 2026 is Here!">
+                                            </div>
+                                            <div class="admin-field">
+                                                <label for="admin-ann-message-input" class="admin-field-label">Announcement Message</label>
+                                                <input type="text" id="admin-ann-message-input" class="admin-input" placeholder="e.g. Gift Drop-Off: Dec 14–16 (5–9 PM) • Delivery Day: Sun, Dec 20">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Sub-section 3: Action Links & Buttons -->
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header admin-subblock-header-between">
+                                            <div class="admin-subblock-title-wrap">
+                                                <span class="admin-step-tag">3</span>
+                                                <h4>Action Links &amp; Buttons <span class="admin-field-optional">(Optional — Add One or Multiple)</span></h4>
+                                            </div>
+                                            <button type="button" id="admin-ann-add-link-btn" class="btn btn-admin-action admin-btn-sm">
+                                                <span>+ Add Link Button</span>
+                                            </button>
+                                        </div>
+
+                                        <datalist id="admin-ann-url-suggestions">
+                                            <option value="santa.html"></option>
+                                            <option value="santa.html#form"></option>
+                                            <option value="santa.html#dates"></option>
+                                            <option value="santa.html#districts"></option>
+                                            <option value="membership.html"></option>
+                                            <option value="membership.html#membership-form-section"></option>
+                                            <option value="juniors.html"></option>
+                                            <option value="news.html"></option>
+                                            <option value="apparatus.html"></option>
+                                            <option value="about.html"></option>
+                                            <option value="history.html"></option>
+                                            <option value="index.html#donate"></option>
+                                            <option value="index.html#join"></option>
+                                            <option value="https://www.paypal.com/donate/?hosted_button_id=UE3Z2VCQBT8YJ"></option>
+                                        </datalist>
+                                        <div id="admin-ann-links-list"></div>
+                                    </div>
+
+                                    <!-- Sub-section 4: Appearance, Placement, Page Targeting & Schedule -->
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header">
+                                            <span class="admin-step-tag">4</span>
+                                            <h4>Appearance, Placement &amp; Schedule</h4>
+                                        </div>
+
+                                        <div class="admin-ann-settings-grid">
+                                            <!-- Theme & Custom Colors -->
+                                            <div class="admin-field">
+                                                <label class="admin-field-label">Color Theme</label>
+                                                <div class="admin-ann-theme-grid" id="admin-ann-theme-group">
+                                                    <button type="button" class="admin-ann-theme-btn active" data-theme="green"><span class="admin-ann-swatch" style="background: #15803d;"></span>Green</button>
+                                                    <button type="button" class="admin-ann-theme-btn" data-theme="red"><span class="admin-ann-swatch" style="background: #9b1b24;"></span>Fire Red</button>
+                                                    <button type="button" class="admin-ann-theme-btn" data-theme="navy"><span class="admin-ann-swatch" style="background: #1e3a5f;"></span>Navy</button>
+                                                    <button type="button" class="admin-ann-theme-btn" data-theme="gold"><span class="admin-ann-swatch" style="background: #b45309;"></span>Gold</button>
+                                                    <button type="button" class="admin-ann-theme-btn" data-theme="teal"><span class="admin-ann-swatch" style="background: #0f766e;"></span>Teal</button>
+                                                    <button type="button" class="admin-ann-theme-btn" data-theme="custom"><span class="admin-ann-swatch" style="background: conic-gradient(#15803d, #fcd34d, #9b1b24, #1e3a5f);"></span>Custom</button>
+                                                </div>
+                                                <div id="admin-ann-custom-colors-wrap" class="admin-ann-custom-colors" style="display: none;">
+                                                    <label class="admin-ann-color-item"><span>Bg Start</span><input type="color" id="admin-ann-color-bg1" value="#14532d"></label>
+                                                    <label class="admin-ann-color-item"><span>Bg End</span><input type="color" id="admin-ann-color-bg2" value="#15803d"></label>
+                                                    <label class="admin-ann-color-item"><span>Text</span><input type="color" id="admin-ann-color-text" value="#ffffff"></label>
+                                                    <label class="admin-ann-color-item"><span>Accent</span><input type="color" id="admin-ann-color-accent" value="#fcd34d"></label>
+                                                </div>
+                                            </div>
+
+                                            <!-- Placement & Behavior -->
+                                            <div class="admin-stack">
+                                                <div class="admin-field">
+                                                    <label for="admin-ann-position-select" class="admin-field-label">Display Mode / Position</label>
+                                                    <select id="admin-ann-position-select" class="admin-select">
+                                                        <option value="below-nav">Top Banner (Below Navbar)</option>
+                                                        <option value="top-sticky">Sticky Top Banner (Follows Scroll)</option>
+                                                        <option value="bottom-popup">Floating Pop-Up Bar (Bottom of Screen)</option>
+                                                    </select>
+                                                </div>
+                                                <label class="admin-check-label">
+                                                    <input type="checkbox" id="admin-ann-dismissible-check" checked>
+                                                    <span>Allow visitors to close / dismiss (&times;)</span>
+                                                </label>
+                                                <label class="admin-check-label">
+                                                    <input type="checkbox" id="admin-ann-pulse-check">
+                                                    <span>Show pulsing live indicator dot</span>
+                                                </label>
+                                            </div>
+
+                                            <!-- Page Visibility & Schedule -->
+                                            <div class="admin-stack">
+                                                <div class="admin-field">
+                                                    <label for="admin-ann-scope-select" class="admin-field-label">Show On Pages</label>
+                                                    <select id="admin-ann-scope-select" class="admin-select">
+                                                        <option value="home">Homepage Only (index.html)</option>
+                                                        <option value="all">All Website Pages</option>
+                                                        <option value="custom">Specific Pages...</option>
+                                                    </select>
+                                                    <div id="admin-ann-pages-wrap" class="admin-ann-pages-grid" style="display: none;">
+                                                        <label><input type="checkbox" value="index.html"> Homepage</label>
+                                                        <label><input type="checkbox" value="santa.html"> Operation Santa</label>
+                                                        <label><input type="checkbox" value="news.html"> News &amp; Calls</label>
+                                                        <label><input type="checkbox" value="membership.html"> Membership</label>
+                                                        <label><input type="checkbox" value="juniors.html"> Junior Program</label>
+                                                        <label><input type="checkbox" value="about.html"> About Us</label>
+                                                        <label><input type="checkbox" value="history.html"> History</label>
+                                                        <label><input type="checkbox" value="apparatus.html"> Apparatus</label>
+                                                        <label><input type="checkbox" value="retired-apparatus.html"> Retired Fleet</label>
+                                                    </div>
+                                                </div>
+                                                <div class="admin-schedule-grid">
+                                                    <div class="admin-field">
+                                                        <label for="admin-ann-start-input" class="admin-field-label-sm">Start Date (Optional)</label>
+                                                        <input type="datetime-local" id="admin-ann-start-input" class="admin-input admin-input-sm">
+                                                    </div>
+                                                    <div class="admin-field">
+                                                        <label for="admin-ann-end-input" class="admin-field-label-sm">End Date (Optional)</label>
+                                                        <input type="datetime-local" id="admin-ann-end-input" class="admin-input admin-input-sm">
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <button type="button" id="admin-ann-clear-schedule-btn" class="admin-ann-icon-btn">Clear Schedule</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Save & Publish Action Bar -->
+                                    <div class="admin-card-footer">
+                                        <div class="admin-footer-btn-group">
+                                            <button type="button" id="admin-ann-save-btn" class="btn admin-btn-green-solid">
+                                                <span>Save &amp; Publish Live to Website</span>
+                                            </button>
+                                            <button type="button" id="admin-ann-disable-btn" class="btn btn-admin-action btn-admin-standby">
+                                                <span>Turn Off / Hide Bar</span>
+                                            </button>
+                                        </div>
+                                        <div id="admin-ann-sync-indicator" class="admin-sync-note">
+                                            Syncs directly to <code>data/announcement_bar.json</code> via GitHub so all visitors see updates right away.
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- WEBSITE PAGES & NAVIGATION PANEL -->
+                            <section class="admin-panel" id="admin-panel-pages" data-admin-panel="pages">
+                                <div class="glass-card admin-card admin-accent-blue" id="admin-pages-management-card">
+                                    <div class="admin-card-header">
+                                        <div class="admin-card-heading">
+                                            <div class="admin-card-icon accent-blue" aria-hidden="true">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                                            </div>
+                                            <div>
+                                                <h3 class="admin-card-title">Website Pages &amp; Navigation</h3>
+                                                <p class="admin-card-subtitle">Create new pages, add civic sections, and edit live page layouts</p>
+                                            </div>
+                                        </div>
+                                        <div class="admin-card-header-actions">
+                                            <button type="button" id="admin-add-new-page-btn" class="btn btn-primary admin-btn-md">
+                                                <span>+ Create New Page</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Search & Filter Toolbar -->
+                                    <div class="admin-filter-toolbar">
+                                        <div class="admin-search-input-wrap">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                            <input type="search" id="admin-pages-search" class="admin-search-input" placeholder="Search pages by title or filename...">
+                                        </div>
+                                        <div class="admin-filter-pills" id="admin-pages-filter-group">
+                                            <button type="button" class="admin-filter-pill active" data-filter="all">All Pages</button>
+                                            <button type="button" class="admin-filter-pill" data-filter="built-in">Built-In</button>
+                                            <button type="button" class="admin-filter-pill" data-filter="custom">Custom</button>
+                                        </div>
+                                    </div>
+
+                                    <div id="admin-pages-list-container" class="admin-pages-list">
+                                        <!-- Populated dynamically by script.js -->
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- STATION MEDIA & PHOTOS PANEL -->
+                            <section class="admin-panel" id="admin-panel-media" data-admin-panel="media">
+                                <div class="glass-card admin-card admin-accent-teal" id="admin-media-management-card">
+                                    <div class="admin-card-header">
+                                        <div class="admin-card-heading">
+                                            <div class="admin-card-icon accent-teal" aria-hidden="true">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                            </div>
+                                            <div>
+                                                <h3 class="admin-card-title">Station Media &amp; Image Assets</h3>
+                                                <p class="admin-card-subtitle">Upload images directly to the GitHub repository and manage official station media</p>
+                                            </div>
+                                        </div>
+                                        <div class="admin-card-header-actions">
+                                            <button type="button" id="admin-open-photo-library-btn" class="btn btn-admin-action">
+                                                <span>Browse Photo Library</span>
+                                            </button>
+                                            <button type="button" id="admin-quick-upload-photo-btn" class="btn admin-btn-teal-solid">
+                                                <span>Upload Image to GitHub</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-media-callout">
+                                        <div class="admin-media-callout-body">
+                                            <strong>Direct GitHub Sync</strong>
+                                            <p>Uploaded images are committed straight into the repository root via Cloudflare. They become clean permanent filenames (e.g. <code>utility46.jpg</code>) available to all pages without bloating browser storage.</p>
+                                        </div>
+                                        <button type="button" id="admin-card-open-uploader-btn" class="btn btn-primary admin-btn-md">
+                                            <span>Open Image Uploader</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- NEWS & POSTS PANEL -->
+                            <section class="admin-panel" id="admin-panel-posts" data-admin-panel="posts">
+                                <div class="admin-dashboard-grid">
+
+                                    <!-- Left Column: Create Post Form -->
+                                    <div class="glass-card admin-form admin-card">
+                                        <div class="admin-card-header compact">
+                                            <div class="admin-card-heading">
+                                                <div class="admin-card-icon accent-red" aria-hidden="true">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                                                </div>
+                                                <div>
+                                                    <h3 class="admin-card-title">Publish a New Update</h3>
+                                                    <p class="admin-card-subtitle">Posts appear live on the News &amp; Calls page</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="error-message" id="post-error-msg">All fields except image are required.</div>
+                                        <div class="success-message" id="post-success-msg">Post successfully published!</div>
+
+                                        <form id="admin-publish-form" class="admin-publish-form-clean">
+                                            <div class="admin-field">
+                                                <label for="post-title" class="admin-field-label">Post Title</label>
+                                                <input type="text" id="post-title" class="admin-input" placeholder="e.g. Structure Fire Response on Route 206" required>
+                                            </div>
+
+                                            <div class="admin-field">
+                                                <label for="post-category" class="admin-field-label">Category</label>
+                                                <select id="post-category" class="admin-select" required>
+                                                    <option value="" disabled selected>Select Category</option>
+                                                    <option value="news">News &amp; Events</option>
+                                                    <option value="calls">Fire Calls</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="admin-field admin-tag-row">
+                                                <label for="post-is-new" class="admin-check-label">
+                                                    <input type="checkbox" id="post-is-new">
+                                                    <span>Add <strong>Badge / Tag</strong></span>
+                                                </label>
+                                                <div id="post-tag-input-container" class="admin-tag-input-wrap" style="display: none;">
+                                                    <input type="text" id="post-tag-text" class="admin-input admin-input-sm" placeholder="Tag text (e.g. NEW, UPDATE, ALERT)" value="NEW">
+                                                </div>
+                                            </div>
+
+                                            <div class="admin-field">
+                                                <label class="admin-field-label">Post Content</label>
+                                                <textarea id="post-text" style="display: none;"></textarea>
+                                                <div id="editor-container" class="admin-quill-editor"></div>
+                                            </div>
+
+                                            <div class="file-upload-wrapper">
+                                                <label for="post-image" class="admin-field-label">Cover Image <span class="admin-field-optional">(Optional)</span></label>
+                                                <input type="file" id="post-image" class="file-upload-input" accept="image/*">
+                                                <img id="post-image-preview" class="image-preview" src="#" alt="Preview">
+                                            </div>
+
+                                            <button type="submit" class="btn btn-primary w-100 admin-publish-submit">Publish Update</button>
+                                        </form>
+                                    </div>
+
+                                    <!-- Right Column: Manage Current Posts -->
+                                    <div class="glass-card admin-posts-list admin-card">
+                                        <div class="admin-card-header compact">
+                                            <div class="admin-card-heading">
+                                                <div class="admin-card-icon accent-navy" aria-hidden="true">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                                                </div>
+                                                <div>
+                                                    <h3 class="admin-card-title">Manage Published Posts</h3>
+                                                    <p class="admin-card-subtitle">Edit tags or remove existing updates</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Live Post Search & Category Filter -->
+                                        <div class="admin-filter-toolbar compact">
+                                            <div class="admin-search-input-wrap">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                                <input type="search" id="admin-posts-search" class="admin-search-input" placeholder="Search posts...">
+                                            </div>
+                                            <div class="admin-filter-pills" id="admin-posts-filter-group">
+                                                <button type="button" class="admin-filter-pill active" data-filter="all">All</button>
+                                                <button type="button" class="admin-filter-pill" data-filter="news">News</button>
+                                                <button type="button" class="admin-filter-pill" data-filter="calls">Calls</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="admin-posts-container" id="admin-posts-list-container">
+                                            <!-- Dynamically loaded post list will go here -->
+                                            <p class="admin-empty-state" id="no-admin-posts">No updates published yet. Use the form to write one.</p>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </section>
+
+                            <!-- INQUIRIES & APPLICATIONS INBOX PANEL -->
+                            <section class="admin-panel" id="admin-panel-inquiries" data-admin-panel="inquiries">
+                                <div class="glass-card admin-card admin-accent-amber" id="admin-inquiries-card">
+                                    <div class="admin-card-header">
+                                        <div class="admin-card-heading">
+                                            <div class="admin-card-icon accent-amber" aria-hidden="true">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                            </div>
+                                            <div>
+                                                <h3 class="admin-card-title">Website Inquiries &amp; Applications Inbox</h3>
+                                                <p class="admin-card-subtitle">All form submissions from the Homepage and Membership page are saved here and emailed to <code>membership@mtvfc2.com</code></p>
+                                            </div>
+                                        </div>
+                                        <div class="admin-card-header-actions">
+                                            <button type="button" id="admin-refresh-inquiries-btn" class="btn btn-admin-action">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                                                <span>Refresh Inbox</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Instant Email Delivery Relay Setup (Collapsible for clean readability) -->
+                                    <details class="admin-relay-box" id="admin-relay-details">
+                                        <summary class="admin-relay-summary">
+                                            <div class="admin-relay-summary-left">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                                <strong>Direct Email Relay to <code>membership@mtvfc2.com</code></strong>
+                                            </div>
+                                            <div class="admin-relay-summary-right">
+                                                <span id="admin-email-relay-status" class="admin-relay-badge">⏳ Checking relay status...</span>
+                                                <span class="admin-relay-chevron" aria-hidden="true">▾</span>
+                                            </div>
+                                        </summary>
+                                        <div class="admin-relay-body">
+                                            <p id="admin-email-relay-hint" class="admin-relay-hint">
+                                                Paste a <strong>Web3Forms Access Key</strong> (recommended — free instant key at <a href="https://web3forms.com/#start" target="_blank" rel="noopener noreferrer">web3forms.com</a> for <code>membership@mtvfc2.com</code>), a FormSubmit token, or a Google Apps Script / Webhook URL. Server-side <code>RESEND_API_KEY</code> / <code>BREVO_API_KEY</code> / Cloudflare <code>EMAIL</code> bindings in Cloudflare Pages are also detected automatically.
+                                            </p>
+                                            <div class="admin-relay-controls">
+                                                <input type="text" id="admin-web3forms-key-input" class="admin-input admin-input-mono" value="" placeholder="Paste Web3Forms UUID Key, FormSubmit Token, or https:// Webhook URL">
+                                                <button type="button" id="admin-save-web3forms-key-btn" class="btn btn-primary admin-btn-md">Save Key</button>
+                                                <button type="button" id="admin-test-web3forms-key-btn" class="btn btn-admin-action">Send Test Email</button>
+                                            </div>
+                                        </div>
+                                    </details>
+
+                                    <!-- Inquiries Search & Filter Bar -->
+                                    <div class="admin-filter-toolbar">
+                                        <div class="admin-search-input-wrap">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                            <input type="search" id="admin-inquiries-search" class="admin-search-input" placeholder="Search inquiries by name, email, topic, or message...">
+                                        </div>
+                                        <div class="admin-filter-pills" id="admin-inquiries-filter-group">
+                                            <button type="button" class="admin-filter-pill active" data-filter="all">All</button>
+                                            <button type="button" class="admin-filter-pill" data-filter="emailed">Emailed</button>
+                                            <button type="button" class="admin-filter-pill" data-filter="pending">Not Emailed</button>
+                                        </div>
+                                    </div>
+
+                                    <div id="admin-inquiries-list-container">
+                                        <p class="admin-empty-state">Loading inquiries...</p>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </div><!-- /.admin-workspace-main -->
+                    </div><!-- /.admin-workspace -->
+                </div><!-- /#admin-dashboard-view -->
+
             </div>
         </section>
     </main>
@@ -698,9 +1122,9 @@
                         ]
                     }
                 });
-                
+
                 window.postQuill = quill;
-                
+
                 // Sync quill content to hidden textarea for the existing script.js to read
                 quill.on('text-change', function() {
                     var html = quill.root.innerHTML;
@@ -710,14 +1134,15 @@
             }
         });
     </script>
-        <!-- Light / Dark Mode Toggle Switch -->
+
+    <!-- Light / Dark Mode Toggle Switch -->
     <div id="theme-switch-wrapper" class="theme-switch-wrapper">
-        <button type="button" 
-                class="theme-switch-btn" 
-                id="theme-switch-btn" 
-                role="switch" 
-                aria-checked="false" 
-                aria-label="Toggle light and dark mode" 
+        <button type="button"
+                class="theme-switch-btn"
+                id="theme-switch-btn"
+                role="switch"
+                aria-checked="false"
+                aria-label="Toggle light and dark mode"
                 title="Toggle theme">
             <span class="theme-switch-track">
                 <span class="theme-track-icon sun-icon" aria-hidden="true">
@@ -763,6 +1188,6 @@
         <div class="theme-switch-tooltip" id="theme-switch-tooltip">Switch to Dark Mode</div>
     </div>
 
-    <script src="script.js?v=134"></script>
+    <script src="script.js?v=135"></script>
 </body>
 </html>
