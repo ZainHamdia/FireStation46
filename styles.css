@@ -12907,10 +12907,20 @@ body.admin-edit-mode .card-img-placeholder:hover {
     gap: 1.25rem;
 }
 
+.admin-ann-settings-grid > * {
+    min-width: 0;
+}
+
 .admin-schedule-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.65rem;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+.admin-schedule-grid > *,
+.admin-schedule-grid input[type="datetime-local"] {
+    min-width: 0;
+    max-width: 100%;
 }
 
 /* ---------- Search & Filter Toolbar ---------- */
