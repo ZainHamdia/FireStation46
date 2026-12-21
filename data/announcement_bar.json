@@ -1,5 +1,5 @@
 {
-  "enabled": true,
+  "enabled": false,
   "theme": "green",
   "customBgStart": "#14532d",
   "customBgEnd": "#15803d",
@@ -26,5 +26,5 @@
   "showSnowflakes": true,
   "startAt": "",
   "endAt": "",
-  "updatedAt": "2026-11-19T05:00:00.000Z"
+  "updatedAt": "2026-12-21T05:33:18.669Z"
 }
