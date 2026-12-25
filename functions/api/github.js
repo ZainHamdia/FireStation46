@@ -158,6 +158,18 @@ export async function onRequestPost({ request, env }) {
     if (!isPathAllowed(path || '')) return json({ error: 'Path not allowed' }, 400);
     if (typeof content !== 'string') return json({ error: 'Content must be a string' }, 400);
 
+    // Guard against stale clients accidentally overwriting admin.html with a logged-in DOM snapshot
+    if (path.toLowerCase() === 'admin.html') {
+        const loginTag = content.match(/<div\b[^>]*\bid=["']admin-login-view["'][^>]*>/i)?.[0] || '';
+        const dashTag = content.match(/<div\b[^>]*\bid=["']admin-dashboard-view["'][^>]*>/i)?.[0] || '';
+        const hidesLogin = /\bstyle=["'][^"']*\bdisplay\s*:\s*none\b/i.test(loginTag);
+        const dashHidden = /\bstyle=["'][^"']*\bdisplay\s*:\s*none\b/i.test(dashTag);
+        const hasRuntimeDom = /\bclass=["'][^"']*\b(?:admin-inquiry-item|ql-toolbar)\b[^"']*["']/i.test(content);
+        if (!loginTag || !dashTag || hidesLogin || !dashHidden || hasRuntimeDom) {
+            return json({ error: 'Refusing to overwrite admin.html with live logged-in DOM state.' }, 400);
+        }
+    }
+
     const isBinary = encoding === 'base64' || /\.(jpe?g|png|webp|gif|svg|ico)$/i.test(path);
 
     let newB64;

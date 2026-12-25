@@ -4259,7 +4259,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function restoreMainHtmlIfPresent() {
         const pageKey = getPageKey();
-        if (!pageKey || pageKey === 'admin.html') return;
+        if (!pageKey || pageKey === 'admin.html') {
+            try { localStorage.removeItem('station46_main_html_admin.html'); } catch (e) {}
+            return;
+        }
         const saved = localStorage.getItem('station46_main_html_' + pageKey);
 
         // If cached main HTML contains stale powr feeds, extension junk, or is missing instagram embed or donate section on news/home, purge the cache so fresh static HTML is displayed
@@ -7813,7 +7816,7 @@ ${mainContentHtml}
             const k = localStorage.key(i);
             if (k && k.startsWith('station46_main_html_')) {
                 const p = k.replace('station46_main_html_', '');
-                if (p.endsWith('.html')) editedPages.add(p);
+                if (p.endsWith('.html') && p !== 'admin.html') editedPages.add(p);
             }
         }
 
@@ -7936,6 +7939,18 @@ ${mainContentHtml}
                         docWelcome.innerHTML = savedAdminWelcome.trim();
                         pageHasChanges = true;
                     }
+                    // Always guarantee admin.html keeps login view visible and dashboard hidden in static HTML
+                    const docLoginView = doc.getElementById('admin-login-view');
+                    const docDashboardView = doc.getElementById('admin-dashboard-view');
+                    if (docLoginView && docLoginView.style.display === 'none') {
+                        docLoginView.style.removeProperty('display');
+                        if (!docLoginView.getAttribute('style')) docLoginView.removeAttribute('style');
+                        pageHasChanges = true;
+                    }
+                    if (docDashboardView && docDashboardView.style.display !== 'none') {
+                        docDashboardView.style.display = 'none';
+                        pageHasChanges = true;
+                    }
                 }
 
                 // Synchronize custom navigation links across all pages
@@ -7961,19 +7976,22 @@ ${mainContentHtml}
                 }
 
                 // Synchronize main content if modified or custom sections present
-                const liveMainCleanHtml = (pageName === currentPage && document.querySelector('main'))
-                    ? getCleanMainHtml()
-                    : localStorage.getItem('station46_main_html_' + pageName);
+                // Never overwrite admin.html's <main> with live logged-in DOM (which hides login & exposes dashboard)
+                if (pageName !== 'admin.html') {
+                    const liveMainCleanHtml = (pageName === currentPage && document.querySelector('main'))
+                        ? getCleanMainHtml()
+                        : localStorage.getItem('station46_main_html_' + pageName);
 
-                const docMain = doc.querySelector('main');
-                if (docMain && liveMainCleanHtml) {
-                    if (docMain.innerHTML.trim() !== liveMainCleanHtml.trim()) {
-                        docMain.innerHTML = liveMainCleanHtml;
-                        pageHasChanges = true;
+                    const docMain = doc.querySelector('main');
+                    if (docMain && liveMainCleanHtml) {
+                        if (docMain.innerHTML.trim() !== liveMainCleanHtml.trim()) {
+                            docMain.innerHTML = liveMainCleanHtml;
+                            pageHasChanges = true;
+                        }
                     }
                 }
 
-                const elements = getEditableElements(doc);
+                const elements = pageName === 'admin.html' ? [] : getEditableElements(doc);
 
                 elements.forEach((element) => {
                     const selectorPath = getElementSelectorPath(element);
@@ -8632,8 +8650,9 @@ ${mainContentHtml}
     }
 
     if (loginForm && loginView && dashboardView) {
-        // Redirect to dashboard if session exists
-        if (sessionStorage.getItem('admin_logged_in') === 'true') {
+        // Redirect to dashboard only when an authenticated session with credentials exists
+        const hasValidSession = sessionStorage.getItem('admin_logged_in') === 'true' && Boolean(getAdminCredentials());
+        if (hasValidSession) {
             loginView.style.display = 'none';
             dashboardView.style.display = 'block';
             toggleAdminLayout(true);
@@ -8643,6 +8662,12 @@ ${mainContentHtml}
             renderAdminPagesManager();
             renderAdminInquiries();
         } else {
+            sessionStorage.removeItem('admin_logged_in');
+            sessionStorage.removeItem('admin_credentials');
+            document.documentElement.classList.remove('admin-logged-in');
+            document.body.classList.remove('admin-logged-in');
+            loginView.style.display = '';
+            dashboardView.style.display = 'none';
             toggleAdminLayout(false);
         }
 
@@ -9857,7 +9882,9 @@ ${mainContentHtml}
     setTimeout(processInstagramEmbeds, 2200);
 
     syncFromRemoteDatabase();
-    setupAdminWelcomeHeading();
+    if (isAdminLoggedIn) {
+        setupAdminWelcomeHeading();
+    }
 });
 
 // ==========================================================================
