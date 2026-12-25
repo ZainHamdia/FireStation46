@@ -4876,6 +4876,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setupUniversalImageEditors() {
         if (!isAdminLoggedIn) return;
+        if (getPageKey() === 'admin.html') return;
 
         // 1. All images across page
         document.querySelectorAll('img').forEach(img => {
@@ -4885,6 +4886,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 img.closest('#admin-font-modal-overlay') ||
                 img.closest('#admin-toast-notification') ||
                 img.closest('#admin-floating-bar') ||
+                img.closest('#admin-dashboard-view') ||
+                img.closest('#admin-login-view') ||
                 img.classList.contains('nav-badge-img') ||
                 img.classList.contains('footer-badge-img')) {
                 return;
@@ -7111,25 +7114,33 @@ ${mainContentHtml}
         if (!container) return;
 
         const defaultPages = [
-            { slug: 'index.html', title: 'Home / Main Page', type: 'built-in' },
-            { slug: 'about.html', title: 'About Us & Station Roster', type: 'built-in' },
-            { slug: 'apparatus.html', title: 'Active Apparatus Fleet', type: 'built-in' },
-            { slug: 'retired-apparatus.html', title: 'Historic & Retired Fleet', type: 'built-in' },
-            { slug: 'news.html', title: 'News, Calls & Community Updates', type: 'built-in' },
-            { slug: 'membership.html', title: 'Volunteer Membership & Roles', type: 'built-in' },
-            { slug: 'juniors.html', title: 'Junior Firefighter Program', type: 'built-in' },
-            { slug: 'santa.html', title: 'Operation Santa Tour', type: 'built-in' }
+            { slug: 'index.html', title: 'Home / Main Page', shortLabel: 'Home', type: 'built-in' },
+            { slug: 'about.html', title: 'About Us & Station Roster', shortLabel: 'About', type: 'built-in' },
+            { slug: 'history.html', title: 'Station History', shortLabel: 'History', type: 'built-in' },
+            { slug: 'apparatus.html', title: 'Active Apparatus Fleet', shortLabel: 'Apparatus', type: 'built-in' },
+            { slug: 'retired-apparatus.html', title: 'Historic & Retired Fleet', shortLabel: 'Retired Fleet', type: 'built-in' },
+            { slug: 'news.html', title: 'News, Calls & Community Updates', shortLabel: 'News & Calls', type: 'built-in' },
+            { slug: 'membership.html', title: 'Volunteer Membership & Roles', shortLabel: 'Membership', type: 'built-in' },
+            { slug: 'juniors.html', title: 'Junior Firefighter Program', shortLabel: 'Juniors', type: 'built-in' },
+            { slug: 'santa.html', title: 'Operation Santa Tour', shortLabel: 'Operation Santa', type: 'built-in' }
         ];
 
         const customPages = JSON.parse(localStorage.getItem('station46_custom_pages') || '[]');
         const allPages = defaultPages.concat(customPages.map(p => ({
             slug: p.slug,
             title: p.title,
+            shortLabel: p.title,
             type: 'custom'
         })));
 
+        const headerApi = window.Station46SiteHeader;
+
         container.innerHTML = '';
         allPages.forEach(p => {
+            const inTopBar = headerApi && typeof headerApi.isPageInTopBar === 'function'
+                ? headerApi.isPageInTopBar(p.slug)
+                : false;
+
             const item = document.createElement('div');
             item.className = 'admin-page-item';
             item.dataset.pageType = p.type;
@@ -7142,7 +7153,10 @@ ${mainContentHtml}
                         <div class="admin-page-slug">${escapeHtml(p.slug)}</div>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <button type="button" class="admin-page-topbar-btn ${inTopBar ? 'in-topbar' : ''}" data-slug="${escapeHtml(p.slug)}" title="${inTopBar ? 'Click to remove from the top navigation bar' : 'Click to add to the top navigation bar'}">
+                        ${inTopBar ? '✓ In Top Bar' : '+ Add to Top Bar'}
+                    </button>
                     <a href="${escapeHtml(p.slug)}" class="btn btn-admin-action" style="padding: 7px 14px; font-size: 0.82rem; height: auto; text-decoration: none;">
                         Open &amp; Edit Page &rarr;
                     </a>
@@ -7153,6 +7167,16 @@ ${mainContentHtml}
                     ` : ''}
                 </div>
             `;
+
+            const topBarBtn = item.querySelector('.admin-page-topbar-btn');
+            if (topBarBtn) {
+                topBarBtn.addEventListener('click', async () => {
+                    if (!window.Station46SiteHeader || typeof window.Station46SiteHeader.togglePage !== 'function') return;
+                    topBarBtn.disabled = true;
+                    await window.Station46SiteHeader.togglePage(p.slug, p.shortLabel || p.title);
+                    renderAdminPagesManager();
+                });
+            }
 
             if (p.type === 'custom') {
                 const delBtn = item.querySelector('.admin-delete-page-btn');
@@ -7180,6 +7204,7 @@ ${mainContentHtml}
         if (pagesKpiVal) pagesKpiVal.textContent = String(allPages.length);
         if (typeof window.__applyAdminPagesFilter === 'function') window.__applyAdminPagesFilter();
     }
+    window.renderAdminPagesManager = renderAdminPagesManager;
 
     // Initialize in-place editing on all editable elements when logged in
     function initLiveEditor() {
@@ -12609,39 +12634,128 @@ document.addEventListener('keydown', (e) => {
         return remote ? normalize(remote) : null;
     }
 
+    const BUILTIN_PAGE_OPTIONS = [
+        { url: 'index.html', name: 'Home (index.html)', defaultLabel: 'Home' },
+        { url: 'membership.html', name: 'Membership (membership.html)', defaultLabel: 'Membership' },
+        { url: 'juniors.html', name: 'Junior Program (juniors.html)', defaultLabel: 'Juniors' },
+        { url: 'about.html', name: 'About Us (about.html)', defaultLabel: 'About' },
+        { url: 'history.html', name: 'History (history.html)', defaultLabel: 'History' },
+        { url: 'apparatus.html', name: 'Apparatus (apparatus.html)', defaultLabel: 'Apparatus' },
+        { url: 'retired-apparatus.html', name: 'Retired Fleet (retired-apparatus.html)', defaultLabel: 'Retired Fleet' },
+        { url: 'news.html', name: 'News & Calls (news.html)', defaultLabel: 'News & Calls' },
+        { url: 'santa.html', name: 'Operation Santa (santa.html)', defaultLabel: 'Operation Santa' },
+        { url: 'index.html#donate', name: 'Donate Section (index.html#donate)', defaultLabel: 'Donate' },
+        { url: 'index.html#join', name: 'Join Section (index.html#join)', defaultLabel: 'Join Us' }
+    ];
+
+    function getAvailablePageOptions() {
+        const list = BUILTIN_PAGE_OPTIONS.slice();
+        try {
+            const customPages = JSON.parse(localStorage.getItem('station46_custom_pages') || '[]');
+            customPages.forEach(cp => {
+                if (cp && cp.slug && !list.some(item => item.url.toLowerCase() === cp.slug.toLowerCase())) {
+                    list.push({
+                        url: cp.slug,
+                        name: `${cp.title || cp.slug} (${cp.slug})`,
+                        defaultLabel: cp.title || cp.slug
+                    });
+                }
+            });
+        } catch (e) {}
+        return list;
+    }
+
+    let currentActiveCfg = readLocal() || normalize(DEFAULTS);
+    let adminSyncCallback = null;
+
+    function createPageSelectAndInput(currentUrl, onUrlChange) {
+        const wrap = document.createElement('div');
+        const options = getAvailablePageOptions();
+        const normalizedUrl = String(currentUrl || '').trim();
+        const matched = options.find(o => o.url.toLowerCase() === normalizedUrl.toLowerCase());
+
+        const select = document.createElement('select');
+        select.className = 'header-nav-page-select';
+        options.forEach(opt => {
+            const o = document.createElement('option');
+            o.value = opt.url;
+            o.textContent = opt.name;
+            select.appendChild(o);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = 'Custom URL / Link...';
+        select.appendChild(customOpt);
+
+        const customInput = document.createElement('input');
+        customInput.type = 'text';
+        customInput.className = 'header-nav-url admin-header-nav-custom-url';
+        customInput.placeholder = 'Enter page or URL (e.g. https://... or page.html)';
+        customInput.value = normalizedUrl;
+
+        if (matched) {
+            select.value = matched.url;
+            customInput.style.display = 'none';
+        } else {
+            select.value = '__custom__';
+            customInput.style.display = '';
+        }
+
+        select.addEventListener('change', () => {
+            if (select.value === '__custom__') {
+                customInput.style.display = '';
+                customInput.focus();
+                onUrlChange(customInput.value, null);
+            } else {
+                customInput.style.display = 'none';
+                customInput.value = select.value;
+                const found = options.find(o => o.url === select.value);
+                onUrlChange(select.value, found ? found.defaultLabel : null);
+            }
+        });
+
+        customInput.addEventListener('input', () => {
+            onUrlChange(customInput.value, null);
+        });
+
+        wrap.appendChild(select);
+        wrap.appendChild(customInput);
+        return wrap;
+    }
+
+    async function saveAndPublishConfig(cfg, msg) {
+        const clean = normalize({ ...cfg, updatedAt: new Date().toISOString() });
+        currentActiveCfg = clean;
+        writeLocal(clean);
+        applySiteHeader(clean);
+        if (typeof adminSyncCallback === 'function') adminSyncCallback(clean);
+        if (typeof window.renderAdminPagesManager === 'function') window.renderAdminPagesManager();
+
+        let ok = false;
+        try {
+            if (window.syncToGitHub) ok = await window.syncToGitHub(REMOTE_PATH, clean, msg);
+        } catch (e) {}
+        return { ok, config: clean };
+    }
+
     function setupAdminPanel(initialCfg) {
         const card = document.getElementById('admin-site-header-card');
-        if (!card || card.dataset.bound === 'true') return;
+        if (!card || card.dataset.bound === 'true') return null;
         card.dataset.bound = 'true';
 
         let draft = { ...initialCfg, navButtons: cloneNavButtons(initialCfg.navButtons || DEFAULT_NAV_BUTTONS) };
+        let userDirty = false;
         const titleToggle = document.getElementById('admin-header-title-toggle');
         const subToggle = document.getElementById('admin-header-subtitle-toggle');
         const titleInput = document.getElementById('admin-header-title-input');
         const subInput = document.getElementById('admin-header-subtitle-input');
         const navListEl = document.getElementById('admin-header-nav-list');
         const addNavBtn = document.getElementById('admin-header-add-nav-btn');
-        const urlDatalist = document.getElementById('admin-header-url-suggestions');
         const saveBtn = document.getElementById('admin-header-save-btn');
         const resetBtn = document.getElementById('admin-header-reset-btn');
         const syncNote = document.getElementById('admin-header-sync-indicator');
         const previewText = document.getElementById('admin-header-preview-text');
         const previewNav = document.getElementById('admin-header-preview-nav');
-
-        // Include any custom pages from localStorage in the URL suggestions datalist
-        if (urlDatalist) {
-            try {
-                const customPages = JSON.parse(localStorage.getItem('station46_custom_pages') || '[]');
-                customPages.forEach(cp => {
-                    if (cp && cp.slug && !urlDatalist.querySelector(`option[value="${cp.slug}"]`)) {
-                        const opt = document.createElement('option');
-                        opt.value = cp.slug;
-                        opt.textContent = cp.title || cp.slug;
-                        urlDatalist.appendChild(opt);
-                    }
-                });
-            } catch (e) {}
-        }
 
         function updatePreview() {
             if (previewText) {
@@ -12661,7 +12775,8 @@ document.addEventListener('keydown', (e) => {
                 previewNav.innerHTML = '';
                 draft.navButtons.forEach(btn => {
                     const chip = document.createElement('span');
-                    chip.textContent = btn.label || '(Untitled)';
+                    const hasKids = Array.isArray(btn.children) && btn.children.length > 0 && btn.style !== 'donate';
+                    chip.textContent = (btn.label || '(Untitled)') + (hasKids ? ' ▾' : '');
                     if (btn.style === 'donate') {
                         chip.style.cssText = 'padding: 5px 12px; border-radius: 4px; background: var(--fire-red, #9b1b24); color: #ffffff; font-size: 0.78rem; font-weight: 700;';
                     } else {
@@ -12670,6 +12785,17 @@ document.addEventListener('keydown', (e) => {
                     previewNav.appendChild(chip);
                 });
             }
+        }
+
+        function makeField(labelText, controlEl) {
+            const field = document.createElement('div');
+            field.className = 'admin-header-nav-field';
+            const lbl = document.createElement('span');
+            lbl.className = 'admin-header-nav-field-label';
+            lbl.textContent = labelText;
+            field.appendChild(lbl);
+            field.appendChild(controlEl);
+            return field;
         }
 
         function renderNavEditor() {
@@ -12684,29 +12810,35 @@ document.addEventListener('keydown', (e) => {
             }
 
             draft.navButtons.forEach((btn, idx) => {
+                const cardWrap = document.createElement('div');
+                cardWrap.className = 'admin-header-nav-card';
+                cardWrap.dataset.navIdx = String(idx);
+
                 const row = document.createElement('div');
-                row.className = 'admin-ann-link-row';
-                row.dataset.navIdx = String(idx);
+                row.className = 'admin-header-nav-row';
 
                 const labelIn = document.createElement('input');
                 labelIn.type = 'text';
                 labelIn.className = 'header-nav-label';
-                labelIn.placeholder = 'Button Label (e.g. Junior Program)';
+                labelIn.placeholder = 'Button Label (e.g. Juniors)';
                 labelIn.maxLength = 60;
                 labelIn.value = btn.label;
                 labelIn.addEventListener('input', () => {
+                    userDirty = true;
                     draft.navButtons[idx].label = labelIn.value;
                     updatePreview();
                 });
 
-                const urlIn = document.createElement('input');
-                urlIn.type = 'text';
-                urlIn.className = 'header-nav-url';
-                urlIn.setAttribute('list', 'admin-header-url-suggestions');
-                urlIn.placeholder = 'Page or URL (e.g. juniors.html)';
-                urlIn.value = btn.url;
-                urlIn.addEventListener('input', () => {
-                    draft.navButtons[idx].url = urlIn.value;
+                const pagePicker = createPageSelectAndInput(btn.url, (newUrl, suggestedLabel) => {
+                    userDirty = true;
+                    const prevDefault = BUILTIN_PAGE_OPTIONS.find(o => o.url.toLowerCase() === String(draft.navButtons[idx].url || '').toLowerCase());
+                    const currentLabel = (draft.navButtons[idx].label || '').trim();
+                    draft.navButtons[idx].url = newUrl;
+                    if (suggestedLabel && (!currentLabel || currentLabel === 'New Page' || (prevDefault && currentLabel === prevDefault.defaultLabel))) {
+                        draft.navButtons[idx].label = suggestedLabel;
+                        labelIn.value = suggestedLabel;
+                    }
+                    updatePreview();
                 });
 
                 const styleSel = document.createElement('select');
@@ -12721,17 +12853,19 @@ document.addEventListener('keydown', (e) => {
                 styleSel.appendChild(optDonate);
                 styleSel.value = btn.style === 'donate' ? 'donate' : 'link';
                 styleSel.addEventListener('change', () => {
+                    userDirty = true;
                     draft.navButtons[idx].style = styleSel.value;
                     updatePreview();
                 });
 
                 const tabLabel = document.createElement('label');
-                tabLabel.style.cssText = 'display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; cursor: pointer;';
+                tabLabel.style.cssText = 'display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; cursor: pointer; padding-top: 14px;';
                 const tabCb = document.createElement('input');
                 tabCb.type = 'checkbox';
                 tabCb.className = 'header-nav-newtab';
                 tabCb.checked = Boolean(btn.newTab);
                 tabCb.addEventListener('change', () => {
+                    userDirty = true;
                     draft.navButtons[idx].newTab = tabCb.checked;
                 });
                 tabLabel.appendChild(tabCb);
@@ -12739,6 +12873,7 @@ document.addEventListener('keydown', (e) => {
 
                 const ctrls = document.createElement('div');
                 ctrls.className = 'admin-ann-link-controls';
+                ctrls.style.paddingTop = '14px';
 
                 const upBtn = document.createElement('button');
                 upBtn.type = 'button';
@@ -12748,6 +12883,7 @@ document.addEventListener('keydown', (e) => {
                 upBtn.disabled = idx === 0;
                 upBtn.addEventListener('click', () => {
                     if (idx > 0) {
+                        userDirty = true;
                         [draft.navButtons[idx - 1], draft.navButtons[idx]] = [draft.navButtons[idx], draft.navButtons[idx - 1]];
                         renderNavEditor();
                         updatePreview();
@@ -12762,6 +12898,7 @@ document.addEventListener('keydown', (e) => {
                 downBtn.disabled = idx === draft.navButtons.length - 1;
                 downBtn.addEventListener('click', () => {
                     if (idx < draft.navButtons.length - 1) {
+                        userDirty = true;
                         [draft.navButtons[idx + 1], draft.navButtons[idx]] = [draft.navButtons[idx], draft.navButtons[idx + 1]];
                         renderNavEditor();
                         updatePreview();
@@ -12774,6 +12911,7 @@ document.addEventListener('keydown', (e) => {
                 delBtn.title = 'Remove Button';
                 delBtn.textContent = '✕';
                 delBtn.addEventListener('click', () => {
+                    userDirty = true;
                     draft.navButtons.splice(idx, 1);
                     renderNavEditor();
                     updatePreview();
@@ -12783,12 +12921,86 @@ document.addEventListener('keydown', (e) => {
                 ctrls.appendChild(downBtn);
                 ctrls.appendChild(delBtn);
 
-                row.appendChild(labelIn);
-                row.appendChild(urlIn);
-                row.appendChild(styleSel);
+                row.appendChild(makeField('Button Label', labelIn));
+                row.appendChild(makeField('Page / Destination', pagePicker));
+                row.appendChild(makeField('Style', styleSel));
                 row.appendChild(tabLabel);
                 row.appendChild(ctrls);
-                navListEl.appendChild(row);
+                cardWrap.appendChild(row);
+
+                // Dropdown Sub-Pages editor (if present or when adding sub-links)
+                if (Array.isArray(btn.children) && btn.children.length > 0 && btn.style !== 'donate') {
+                    const subList = document.createElement('div');
+                    subList.className = 'admin-header-nav-sublist';
+
+                    btn.children.forEach((child, cIdx) => {
+                        const subRow = document.createElement('div');
+                        subRow.className = 'admin-header-nav-subrow';
+
+                        const cLabel = document.createElement('input');
+                        cLabel.type = 'text';
+                        cLabel.className = 'header-subnav-label';
+                        cLabel.placeholder = 'Dropdown Item Label';
+                        cLabel.maxLength = 60;
+                        cLabel.value = child.label;
+                        cLabel.addEventListener('input', () => {
+                            userDirty = true;
+                            draft.navButtons[idx].children[cIdx].label = cLabel.value;
+                        });
+
+                        const cPicker = createPageSelectAndInput(child.url, (newUrl, suggestedLabel) => {
+                            userDirty = true;
+                            draft.navButtons[idx].children[cIdx].url = newUrl;
+                            if (suggestedLabel && (!draft.navButtons[idx].children[cIdx].label || draft.navButtons[idx].children[cIdx].label === 'Sub Page')) {
+                                draft.navButtons[idx].children[cIdx].label = suggestedLabel;
+                                cLabel.value = suggestedLabel;
+                            }
+                        });
+
+                        const cDel = document.createElement('button');
+                        cDel.type = 'button';
+                        cDel.className = 'admin-ann-icon-btn danger';
+                        cDel.title = 'Remove Dropdown Item';
+                        cDel.textContent = '✕';
+                        cDel.addEventListener('click', () => {
+                            userDirty = true;
+                            draft.navButtons[idx].children.splice(cIdx, 1);
+                            if (!draft.navButtons[idx].children.length) delete draft.navButtons[idx].children;
+                            renderNavEditor();
+                            updatePreview();
+                        });
+
+                        subRow.appendChild(cLabel);
+                        subRow.appendChild(cPicker);
+                        subRow.appendChild(cDel);
+                        subList.appendChild(subRow);
+                    });
+
+                    cardWrap.appendChild(subList);
+                }
+
+                if (btn.style !== 'donate') {
+                    const subFooter = document.createElement('div');
+                    subFooter.className = 'admin-header-nav-subfooter';
+                    const addSubBtn = document.createElement('button');
+                    addSubBtn.type = 'button';
+                    addSubBtn.className = 'admin-ann-icon-btn';
+                    addSubBtn.style.cssText = 'font-size: 0.74rem; padding: 3px 9px;';
+                    addSubBtn.textContent = '+ Add Dropdown Sub-Page';
+                    addSubBtn.addEventListener('click', () => {
+                        userDirty = true;
+                        if (!Array.isArray(draft.navButtons[idx].children)) {
+                            draft.navButtons[idx].children = [];
+                        }
+                        draft.navButtons[idx].children.push({ label: 'History', url: 'history.html', newTab: false });
+                        renderNavEditor();
+                        updatePreview();
+                    });
+                    subFooter.appendChild(addSubBtn);
+                    cardWrap.appendChild(subFooter);
+                }
+
+                navListEl.appendChild(cardWrap);
             });
         }
 
@@ -12810,6 +13022,7 @@ document.addEventListener('keydown', (e) => {
             group.querySelectorAll('.storm-toggle-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.preventDefault();
+                    userDirty = true;
                     draft[key] = btn.dataset.show === 'true';
                     syncForm();
                 });
@@ -12818,20 +13031,24 @@ document.addEventListener('keydown', (e) => {
         bindToggle(titleToggle, 'showTitle');
         bindToggle(subToggle, 'showSubtitle');
 
-        if (titleInput) titleInput.addEventListener('input', () => { draft.title = titleInput.value; updatePreview(); });
-        if (subInput) subInput.addEventListener('input', () => { draft.subtitle = subInput.value; updatePreview(); });
+        if (titleInput) titleInput.addEventListener('input', () => { userDirty = true; draft.title = titleInput.value; updatePreview(); });
+        if (subInput) subInput.addEventListener('input', () => { userDirty = true; draft.subtitle = subInput.value; updatePreview(); });
 
         if (addNavBtn) {
             addNavBtn.addEventListener('click', () => {
+                userDirty = true;
+                // Pick the first page not currently in the top bar for convenience
+                const existingUrls = new Set(draft.navButtons.map(b => String(b.url || '').toLowerCase()));
+                const nextOpt = getAvailablePageOptions().find(o => !existingUrls.has(o.url.toLowerCase())) || { url: 'juniors.html', defaultLabel: 'Juniors' };
                 draft.navButtons.push({
-                    label: 'New Page',
-                    url: 'juniors.html',
+                    label: nextOpt.defaultLabel || 'New Page',
+                    url: nextOpt.url,
                     style: 'link',
                     newTab: false
                 });
                 renderNavEditor();
                 updatePreview();
-                const lastInput = navListEl && navListEl.querySelector('.admin-ann-link-row:last-child .header-nav-label');
+                const lastInput = navListEl && navListEl.querySelector('.admin-header-nav-card:last-child .header-nav-label');
                 if (lastInput) {
                     lastInput.focus();
                     lastInput.select();
@@ -12840,17 +13057,12 @@ document.addEventListener('keydown', (e) => {
         }
 
         async function publish(cfg, msg) {
-            const clean = normalize({ ...cfg, updatedAt: new Date().toISOString() });
-            draft = { ...clean, navButtons: cloneNavButtons(clean.navButtons) };
-            writeLocal(clean);
-            applySiteHeader(clean);
-            syncForm();
+            userDirty = false;
             if (saveBtn) saveBtn.disabled = true;
             if (syncNote) syncNote.textContent = 'Saving and syncing to GitHub...';
-            let ok = false;
-            try {
-                if (window.syncToGitHub) ok = await window.syncToGitHub(REMOTE_PATH, clean, msg);
-            } catch (e) {}
+            const { ok, config } = await saveAndPublishConfig(cfg, msg);
+            draft = { ...config, navButtons: cloneNavButtons(config.navButtons) };
+            syncForm();
             if (saveBtn) saveBtn.disabled = false;
             if (syncNote) {
                 syncNote.textContent = ok
@@ -12868,26 +13080,98 @@ document.addEventListener('keydown', (e) => {
             publish({ ...DEFAULTS, navButtons: cloneNavButtons(DEFAULT_NAV_BUTTONS) }, 'Admin: Reset site header & nav bar');
         });
 
+        adminSyncCallback = (newCfg) => {
+            draft = { ...newCfg, navButtons: cloneNavButtons(newCfg.navButtons) };
+            userDirty = false;
+            syncForm();
+        };
+
         syncForm();
         return (remoteCfg) => {
+            if (userDirty) return;
             draft = { ...remoteCfg, navButtons: cloneNavButtons(remoteCfg.navButtons) };
             syncForm();
         };
     }
 
+    function isPageInTopBar(slug) {
+        const target = String(slug || '').trim().toLowerCase();
+        if (!target || !currentActiveCfg || !Array.isArray(currentActiveCfg.navButtons)) return false;
+        return currentActiveCfg.navButtons.some(b => {
+            const u = String(b.url || '').split('#')[0].trim().toLowerCase();
+            if (u === target) return true;
+            if (Array.isArray(b.children)) {
+                return b.children.some(ch => String(ch.url || '').split('#')[0].trim().toLowerCase() === target);
+            }
+            return false;
+        });
+    }
+
+    async function togglePageInTopBar(slug, defaultLabel) {
+        const target = String(slug || '').trim().toLowerCase();
+        if (!target) return;
+        const buttons = cloneNavButtons(currentActiveCfg.navButtons || DEFAULT_NAV_BUTTONS);
+        const alreadyIn = isPageInTopBar(target);
+
+        let updated;
+        let commitMsg;
+        if (alreadyIn) {
+            updated = buttons
+                .filter(b => String(b.url || '').split('#')[0].trim().toLowerCase() !== target)
+                .map(b => {
+                    if (Array.isArray(b.children)) {
+                        const kids = b.children.filter(ch => String(ch.url || '').split('#')[0].trim().toLowerCase() !== target);
+                        if (kids.length) b.children = kids;
+                        else delete b.children;
+                    }
+                    return b;
+                });
+            commitMsg = `Admin: Remove ${defaultLabel || slug} from top bar`;
+        } else {
+            const newBtn = { label: defaultLabel || slug, url: slug, style: 'link', newTab: false };
+            const donateIdx = buttons.findIndex(b => b.style === 'donate');
+            if (donateIdx >= 0) {
+                buttons.splice(donateIdx, 0, newBtn);
+            } else {
+                buttons.push(newBtn);
+            }
+            updated = buttons;
+            commitMsg = `Admin: Add ${defaultLabel || slug} to top bar`;
+        }
+
+        const { ok } = await saveAndPublishConfig({ ...currentActiveCfg, navButtons: updated }, commitMsg);
+        if (window.showAdminToast) {
+            window.showAdminToast(
+                ok
+                    ? (alreadyIn ? `✅ Removed "${defaultLabel || slug}" from the top bar!` : `✅ Added "${defaultLabel || slug}" to the top bar!`)
+                    : '💾 Updated locally (log in again if GitHub sync failed).',
+                !ok
+            );
+        }
+    }
+
     function init() {
         const cached = readLocal();
+        currentActiveCfg = cached || normalize(DEFAULTS);
         if (cached) applySiteHeader(cached);
-        const refreshAdmin = setupAdminPanel(cached || normalize(DEFAULTS));
+        const refreshAdmin = setupAdminPanel(currentActiveCfg);
         fetchConfig().then(remote => {
             if (!remote) return;
+            currentActiveCfg = remote;
             writeLocal(remote);
             applySiteHeader(remote);
             if (typeof refreshAdmin === 'function') refreshAdmin(remote);
+            if (typeof window.renderAdminPagesManager === 'function') window.renderAdminPagesManager();
         }).catch(() => {});
     }
 
-    window.Station46SiteHeader = { apply: applySiteHeader, defaults: DEFAULTS };
+    window.Station46SiteHeader = {
+        apply: applySiteHeader,
+        defaults: DEFAULTS,
+        getConfig: () => currentActiveCfg,
+        isPageInTopBar: isPageInTopBar,
+        togglePage: togglePageInTopBar
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
