@@ -12335,18 +12335,89 @@ document.addEventListener('keydown', (e) => {
 
 
 // ==========================================================================
-// Site Header Title (navbar name next to logo) — configurable via Admin Portal
+// Site Header & Top Navigation Bar — configurable via Admin Portal
 // Stored in data/site_header.json, cached in localStorage for instant apply
 // ==========================================================================
 (function initSiteHeaderTitle() {
     const REMOTE_PATH = 'data/site_header.json';
     const LOCAL_KEY = 'station46_site_header';
+    const DEFAULT_NAV_BUTTONS = [
+        { label: 'Home', url: 'index.html', style: 'link', newTab: false },
+        { label: 'Membership', url: 'membership.html', style: 'link', newTab: false },
+        {
+            label: 'About',
+            url: 'about.html',
+            style: 'link',
+            newTab: false,
+            children: [
+                { label: 'About Us', url: 'about.html', newTab: false },
+                { label: 'History', url: 'history.html', newTab: false }
+            ]
+        },
+        { label: 'Apparatus', url: 'apparatus.html', style: 'link', newTab: false },
+        { label: 'News & Calls', url: 'news.html', style: 'link', newTab: false },
+        { label: 'Operation Santa', url: 'santa.html', style: 'link', newTab: false },
+        { label: 'Donate', url: 'index.html#donate', style: 'donate', newTab: false }
+    ];
     const DEFAULTS = {
         showTitle: true,
         title: 'Montgomery Township Volunteer Fire Company #2',
         showSubtitle: true,
-        subtitle: 'Montgomery Township, Somerset County, NJ'
+        subtitle: 'Montgomery Township, Somerset County, NJ',
+        navButtons: DEFAULT_NAV_BUTTONS
     };
+
+    function sanitizeUrl(raw) {
+        const u = String(raw || '').trim();
+        if (!u) return 'index.html';
+        if (/^(?:javascript|data|vbscript):/i.test(u)) return 'index.html';
+        return u;
+    }
+
+    function cloneNavButtons(list) {
+        return list.map(b => {
+            const item = {
+                label: b.label,
+                url: b.url,
+                style: b.style === 'donate' ? 'donate' : 'link',
+                newTab: Boolean(b.newTab)
+            };
+            if (Array.isArray(b.children) && b.children.length) {
+                item.children = b.children.map(ch => ({
+                    label: ch.label,
+                    url: ch.url,
+                    newTab: Boolean(ch.newTab)
+                }));
+            }
+            return item;
+        });
+    }
+
+    function normalizeNavButtons(raw) {
+        if (!Array.isArray(raw)) return cloneNavButtons(DEFAULT_NAV_BUTTONS);
+        return raw
+            .filter(item => item && typeof item === 'object')
+            .map(item => {
+                const btn = {
+                    label: String(item.label || '').trim().slice(0, 60),
+                    url: sanitizeUrl(item.url),
+                    style: item.style === 'donate' ? 'donate' : 'link',
+                    newTab: Boolean(item.newTab)
+                };
+                if (Array.isArray(item.children) && item.children.length) {
+                    const kids = item.children
+                        .filter(k => k && typeof k === 'object' && String(k.label || '').trim())
+                        .map(k => ({
+                            label: String(k.label).trim().slice(0, 60),
+                            url: sanitizeUrl(k.url),
+                            newTab: Boolean(k.newTab)
+                        }));
+                    if (kids.length) btn.children = kids;
+                }
+                return btn;
+            })
+            .filter(item => item.label.length > 0);
+    }
 
     function normalize(raw) {
         const c = raw && typeof raw === 'object' ? raw : {};
@@ -12357,6 +12428,7 @@ document.addEventListener('keydown', (e) => {
             title: title || DEFAULTS.title,
             showSubtitle: c.showSubtitle !== false,
             subtitle: subtitle || DEFAULTS.subtitle,
+            navButtons: normalizeNavButtons(c.navButtons),
             updatedAt: c.updatedAt || ''
         };
     }
@@ -12372,6 +12444,133 @@ document.addEventListener('keydown', (e) => {
 
     function writeLocal(cfg) {
         try { localStorage.setItem(LOCAL_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    function getCurrentPageFile() {
+        let p = (window.location.pathname || '').split('?')[0].split('#')[0].replace(/\/+$/, '');
+        let f = p.substring(p.lastIndexOf('/') + 1).toLowerCase();
+        if (!f || f === 'index') return 'index.html';
+        if (!f.includes('.')) return f + '.html';
+        return f;
+    }
+
+    function resolveHrefForPage(url, currentPage) {
+        if (currentPage === 'index.html') {
+            if (url === 'index.html') return '#home';
+            if (url === 'index.html#donate') return '#donate';
+            if (url === 'index.html#join') return '#join';
+        }
+        return url;
+    }
+
+    function isUrlActive(url, currentPage) {
+        const clean = String(url || '').toLowerCase();
+        if (clean.startsWith('http://') || clean.startsWith('https://')) return false;
+        const [filePart, hashPart] = clean.split('#');
+        const targetFile = !filePart ? currentPage : (filePart === 'index' ? 'index.html' : filePart);
+        if (hashPart && currentPage === 'index.html') {
+            return window.location.hash.toLowerCase() === '#' + hashPart;
+        }
+        if (hashPart) return false;
+        return targetFile === currentPage;
+    }
+
+    function closeMobileNavIfOpen() {
+        const navLinks = document.querySelector('.nav-links');
+        const mobileBtn = document.querySelector('.mobile-menu-btn');
+        const backdrop = document.querySelector('.nav-backdrop');
+        if (navLinks && navLinks.classList.contains('active')) {
+            navLinks.classList.remove('active');
+            if (mobileBtn) {
+                mobileBtn.classList.remove('active');
+                mobileBtn.setAttribute('aria-expanded', 'false');
+            }
+            if (backdrop) backdrop.classList.remove('active');
+            document.body.classList.remove('menu-open');
+        }
+    }
+
+    function applyNavButtons(cfg) {
+        const navLinks = document.querySelector('.navbar .nav-links');
+        if (!navLinks || !Array.isArray(cfg.navButtons)) return;
+
+        const currentPage = getCurrentPageFile();
+        navLinks.innerHTML = '';
+
+        cfg.navButtons.forEach(btn => {
+            const href = resolveHrefForPage(btn.url, currentPage);
+            const hasChildren = Array.isArray(btn.children) && btn.children.length > 0 && btn.style !== 'donate';
+
+            if (hasChildren) {
+                const wrap = document.createElement('div');
+                wrap.className = 'nav-dropdown';
+
+                const toggle = document.createElement('a');
+                toggle.href = href;
+                toggle.className = 'nav-link nav-dropdown-toggle';
+                if (isUrlActive(btn.url, currentPage) || btn.children.some(ch => isUrlActive(ch.url, currentPage))) {
+                    toggle.classList.add('active');
+                }
+                if (btn.newTab) {
+                    toggle.target = '_blank';
+                    toggle.rel = 'noopener noreferrer';
+                }
+                toggle.textContent = btn.label + ' ';
+                const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                chevron.setAttribute('width', '11');
+                chevron.setAttribute('height', '11');
+                chevron.setAttribute('viewBox', '0 0 24 24');
+                chevron.setAttribute('fill', 'none');
+                chevron.setAttribute('stroke', 'currentColor');
+                chevron.setAttribute('stroke-width', '2.5');
+                chevron.setAttribute('stroke-linecap', 'round');
+                chevron.setAttribute('stroke-linejoin', 'round');
+                const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                poly.setAttribute('points', '6 9 12 15 18 9');
+                chevron.appendChild(poly);
+                toggle.appendChild(chevron);
+
+                toggle.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 1280) {
+                        const isOpen = wrap.classList.contains('is-open');
+                        if (!isOpen) e.preventDefault();
+                        wrap.classList.toggle('is-open', !isOpen);
+                    }
+                });
+
+                const menu = document.createElement('div');
+                menu.className = 'nav-dropdown-menu';
+                btn.children.forEach(ch => {
+                    const subA = document.createElement('a');
+                    subA.href = resolveHrefForPage(ch.url, currentPage);
+                    subA.className = 'nav-dropdown-item';
+                    if (isUrlActive(ch.url, currentPage)) subA.classList.add('active');
+                    if (ch.newTab) {
+                        subA.target = '_blank';
+                        subA.rel = 'noopener noreferrer';
+                    }
+                    subA.textContent = ch.label;
+                    subA.addEventListener('click', closeMobileNavIfOpen);
+                    menu.appendChild(subA);
+                });
+
+                wrap.appendChild(toggle);
+                wrap.appendChild(menu);
+                navLinks.appendChild(wrap);
+            } else {
+                const a = document.createElement('a');
+                a.href = href;
+                a.className = btn.style === 'donate' ? 'nav-link nav-btn-donate' : 'nav-link';
+                if (isUrlActive(btn.url, currentPage)) a.classList.add('active');
+                if (btn.newTab) {
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                }
+                a.textContent = btn.label;
+                a.addEventListener('click', closeMobileNavIfOpen);
+                navLinks.appendChild(a);
+            }
+        });
     }
 
     function applyToLogoText(logoText, cfg) {
@@ -12393,6 +12592,7 @@ document.addEventListener('keydown', (e) => {
         document.querySelectorAll('.nav-logo .logo-text').forEach(el => applyToLogoText(el, cfg));
         const logoLink = document.querySelector('.nav-logo');
         if (logoLink) logoLink.setAttribute('aria-label', cfg.title);
+        applyNavButtons(cfg);
     }
 
     async function fetchConfig() {
@@ -12414,15 +12614,183 @@ document.addEventListener('keydown', (e) => {
         if (!card || card.dataset.bound === 'true') return;
         card.dataset.bound = 'true';
 
-        let draft = { ...initialCfg };
+        let draft = { ...initialCfg, navButtons: cloneNavButtons(initialCfg.navButtons || DEFAULT_NAV_BUTTONS) };
         const titleToggle = document.getElementById('admin-header-title-toggle');
         const subToggle = document.getElementById('admin-header-subtitle-toggle');
         const titleInput = document.getElementById('admin-header-title-input');
         const subInput = document.getElementById('admin-header-subtitle-input');
+        const navListEl = document.getElementById('admin-header-nav-list');
+        const addNavBtn = document.getElementById('admin-header-add-nav-btn');
+        const urlDatalist = document.getElementById('admin-header-url-suggestions');
         const saveBtn = document.getElementById('admin-header-save-btn');
         const resetBtn = document.getElementById('admin-header-reset-btn');
         const syncNote = document.getElementById('admin-header-sync-indicator');
         const previewText = document.getElementById('admin-header-preview-text');
+        const previewNav = document.getElementById('admin-header-preview-nav');
+
+        // Include any custom pages from localStorage in the URL suggestions datalist
+        if (urlDatalist) {
+            try {
+                const customPages = JSON.parse(localStorage.getItem('station46_custom_pages') || '[]');
+                customPages.forEach(cp => {
+                    if (cp && cp.slug && !urlDatalist.querySelector(`option[value="${cp.slug}"]`)) {
+                        const opt = document.createElement('option');
+                        opt.value = cp.slug;
+                        opt.textContent = cp.title || cp.slug;
+                        urlDatalist.appendChild(opt);
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function updatePreview() {
+            if (previewText) {
+                const titleEl = previewText.querySelector('.mtvfc');
+                const subEl = previewText.querySelector('.subtitle');
+                if (titleEl) {
+                    titleEl.textContent = draft.title || DEFAULTS.title;
+                    titleEl.style.display = draft.showTitle ? '' : 'none';
+                }
+                if (subEl) {
+                    subEl.textContent = draft.subtitle || DEFAULTS.subtitle;
+                    subEl.style.display = draft.showSubtitle ? '' : 'none';
+                }
+                previewText.style.display = (draft.showTitle || draft.showSubtitle) ? '' : 'none';
+            }
+            if (previewNav) {
+                previewNav.innerHTML = '';
+                draft.navButtons.forEach(btn => {
+                    const chip = document.createElement('span');
+                    chip.textContent = btn.label || '(Untitled)';
+                    if (btn.style === 'donate') {
+                        chip.style.cssText = 'padding: 5px 12px; border-radius: 4px; background: var(--fire-red, #9b1b24); color: #ffffff; font-size: 0.78rem; font-weight: 700;';
+                    } else {
+                        chip.style.cssText = 'padding: 4px 8px; border-radius: 4px; color: var(--text-primary); font-size: 0.8rem; font-weight: 600;';
+                    }
+                    previewNav.appendChild(chip);
+                });
+            }
+        }
+
+        function renderNavEditor() {
+            if (!navListEl) return;
+            navListEl.innerHTML = '';
+            if (!draft.navButtons.length) {
+                const empty = document.createElement('div');
+                empty.style.cssText = 'font-size: 0.84rem; color: var(--text-secondary); padding: 0.75rem 0.9rem; background: var(--bg-card-alt); border: 1px dashed var(--border-light); border-radius: 8px;';
+                empty.textContent = 'No top bar buttons configured. Click "+ Add Button" above to add a page button.';
+                navListEl.appendChild(empty);
+                return;
+            }
+
+            draft.navButtons.forEach((btn, idx) => {
+                const row = document.createElement('div');
+                row.className = 'admin-ann-link-row';
+                row.dataset.navIdx = String(idx);
+
+                const labelIn = document.createElement('input');
+                labelIn.type = 'text';
+                labelIn.className = 'header-nav-label';
+                labelIn.placeholder = 'Button Label (e.g. Junior Program)';
+                labelIn.maxLength = 60;
+                labelIn.value = btn.label;
+                labelIn.addEventListener('input', () => {
+                    draft.navButtons[idx].label = labelIn.value;
+                    updatePreview();
+                });
+
+                const urlIn = document.createElement('input');
+                urlIn.type = 'text';
+                urlIn.className = 'header-nav-url';
+                urlIn.setAttribute('list', 'admin-header-url-suggestions');
+                urlIn.placeholder = 'Page or URL (e.g. juniors.html)';
+                urlIn.value = btn.url;
+                urlIn.addEventListener('input', () => {
+                    draft.navButtons[idx].url = urlIn.value;
+                });
+
+                const styleSel = document.createElement('select');
+                styleSel.className = 'header-nav-style';
+                const optLink = document.createElement('option');
+                optLink.value = 'link';
+                optLink.textContent = 'Standard Link';
+                const optDonate = document.createElement('option');
+                optDonate.value = 'donate';
+                optDonate.textContent = 'Highlighted Button';
+                styleSel.appendChild(optLink);
+                styleSel.appendChild(optDonate);
+                styleSel.value = btn.style === 'donate' ? 'donate' : 'link';
+                styleSel.addEventListener('change', () => {
+                    draft.navButtons[idx].style = styleSel.value;
+                    updatePreview();
+                });
+
+                const tabLabel = document.createElement('label');
+                tabLabel.style.cssText = 'display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; cursor: pointer;';
+                const tabCb = document.createElement('input');
+                tabCb.type = 'checkbox';
+                tabCb.className = 'header-nav-newtab';
+                tabCb.checked = Boolean(btn.newTab);
+                tabCb.addEventListener('change', () => {
+                    draft.navButtons[idx].newTab = tabCb.checked;
+                });
+                tabLabel.appendChild(tabCb);
+                tabLabel.appendChild(document.createTextNode(' New Tab'));
+
+                const ctrls = document.createElement('div');
+                ctrls.className = 'admin-ann-link-controls';
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'admin-ann-icon-btn header-nav-up';
+                upBtn.title = 'Move Up';
+                upBtn.textContent = '↑';
+                upBtn.disabled = idx === 0;
+                upBtn.addEventListener('click', () => {
+                    if (idx > 0) {
+                        [draft.navButtons[idx - 1], draft.navButtons[idx]] = [draft.navButtons[idx], draft.navButtons[idx - 1]];
+                        renderNavEditor();
+                        updatePreview();
+                    }
+                });
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'admin-ann-icon-btn header-nav-down';
+                downBtn.title = 'Move Down';
+                downBtn.textContent = '↓';
+                downBtn.disabled = idx === draft.navButtons.length - 1;
+                downBtn.addEventListener('click', () => {
+                    if (idx < draft.navButtons.length - 1) {
+                        [draft.navButtons[idx + 1], draft.navButtons[idx]] = [draft.navButtons[idx], draft.navButtons[idx + 1]];
+                        renderNavEditor();
+                        updatePreview();
+                    }
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'admin-ann-icon-btn danger header-nav-del';
+                delBtn.title = 'Remove Button';
+                delBtn.textContent = '✕';
+                delBtn.addEventListener('click', () => {
+                    draft.navButtons.splice(idx, 1);
+                    renderNavEditor();
+                    updatePreview();
+                });
+
+                ctrls.appendChild(upBtn);
+                ctrls.appendChild(downBtn);
+                ctrls.appendChild(delBtn);
+
+                row.appendChild(labelIn);
+                row.appendChild(urlIn);
+                row.appendChild(styleSel);
+                row.appendChild(tabLabel);
+                row.appendChild(ctrls);
+                navListEl.appendChild(row);
+            });
+        }
 
         function syncForm() {
             if (titleInput) titleInput.value = draft.title;
@@ -12433,21 +12801,8 @@ document.addEventListener('keydown', (e) => {
             if (subToggle) subToggle.querySelectorAll('.storm-toggle-btn').forEach(b => {
                 b.classList.toggle('active', (b.dataset.show === 'true') === draft.showSubtitle);
             });
+            renderNavEditor();
             updatePreview();
-        }
-
-        function updatePreview() {
-            if (!previewText) return;
-            const titleEl = previewText.querySelector('.mtvfc');
-            const subEl = previewText.querySelector('.subtitle');
-            if (titleEl) {
-                titleEl.textContent = draft.title || DEFAULTS.title;
-                titleEl.style.display = draft.showTitle ? '' : 'none';
-            }
-            if (subEl) {
-                subEl.textContent = draft.subtitle || DEFAULTS.subtitle;
-                subEl.style.display = draft.showSubtitle ? '' : 'none';
-            }
         }
 
         function bindToggle(group, key) {
@@ -12466,9 +12821,27 @@ document.addEventListener('keydown', (e) => {
         if (titleInput) titleInput.addEventListener('input', () => { draft.title = titleInput.value; updatePreview(); });
         if (subInput) subInput.addEventListener('input', () => { draft.subtitle = subInput.value; updatePreview(); });
 
+        if (addNavBtn) {
+            addNavBtn.addEventListener('click', () => {
+                draft.navButtons.push({
+                    label: 'New Page',
+                    url: 'juniors.html',
+                    style: 'link',
+                    newTab: false
+                });
+                renderNavEditor();
+                updatePreview();
+                const lastInput = navListEl && navListEl.querySelector('.admin-ann-link-row:last-child .header-nav-label');
+                if (lastInput) {
+                    lastInput.focus();
+                    lastInput.select();
+                }
+            });
+        }
+
         async function publish(cfg, msg) {
             const clean = normalize({ ...cfg, updatedAt: new Date().toISOString() });
-            draft = { ...clean };
+            draft = { ...clean, navButtons: cloneNavButtons(clean.navButtons) };
             writeLocal(clean);
             applySiteHeader(clean);
             syncForm();
@@ -12485,19 +12858,19 @@ document.addEventListener('keydown', (e) => {
                     : '💾 Saved in this browser only. Log in again if publishing to GitHub failed.';
             }
             if (window.showAdminToast) {
-                window.showAdminToast(ok ? '✅ Site header title published live!' : '❌ Could not publish header to GitHub.', !ok);
+                window.showAdminToast(ok ? '✅ Site header & nav bar published live!' : '❌ Could not publish header to GitHub.', !ok);
             }
         }
 
-        if (saveBtn) saveBtn.addEventListener('click', () => publish(draft, 'Admin: Update site header title'));
+        if (saveBtn) saveBtn.addEventListener('click', () => publish(draft, 'Admin: Update site header & nav bar'));
         if (resetBtn) resetBtn.addEventListener('click', () => {
-            if (!confirm('Reset the header title and subtitle to their defaults?')) return;
-            publish({ ...DEFAULTS }, 'Admin: Reset site header title');
+            if (!confirm('Reset the header title, subtitle, and top bar buttons to their defaults?')) return;
+            publish({ ...DEFAULTS, navButtons: cloneNavButtons(DEFAULT_NAV_BUTTONS) }, 'Admin: Reset site header & nav bar');
         });
 
         syncForm();
         return (remoteCfg) => {
-            draft = { ...remoteCfg };
+            draft = { ...remoteCfg, navButtons: cloneNavButtons(remoteCfg.navButtons) };
             syncForm();
         };
     }

@@ -257,7 +257,7 @@
                                         <span class="admin-nav-icon" aria-hidden="true">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
                                         </span>
-                                        <span class="admin-nav-text">Site Header Title</span>
+                                        <span class="admin-nav-text">Site Header &amp; Nav</span>
                                     </button>
 
                                     <button type="button" class="admin-nav-item" data-admin-tab="pages" role="tab" aria-selected="false">
@@ -854,8 +854,8 @@
                                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
                                             </div>
                                             <div>
-                                                <h3 class="admin-card-title">Site Header Title</h3>
-                                                <p class="admin-card-subtitle">Choose whether the name next to the logo in the top navigation bar is shown, and what it says</p>
+                                                <h3 class="admin-card-title">Site Header &amp; Top Navigation Bar</h3>
+                                                <p class="admin-card-subtitle">Customize the header title, subtitle, and add, remove, or reorder buttons on the top navigation bar</p>
                                             </div>
                                         </div>
                                     </div>
@@ -865,12 +865,15 @@
                                             <span class="admin-step-tag">1</span>
                                             <h4>Live Preview</h4>
                                         </div>
-                                        <div id="admin-header-preview" style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-navbar, var(--bg-card));">
-                                            <img src="logo.png" alt="" style="width: 44px; height: 44px; object-fit: contain;">
-                                            <div class="logo-text" id="admin-header-preview-text">
-                                                <span class="mtvfc" id="admin-header-preview-title">Montgomery Township Volunteer Fire Company #2</span>
-                                                <span class="subtitle" id="admin-header-preview-subtitle">Montgomery Township, Somerset County, NJ</span>
+                                        <div id="admin-header-preview" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 14px 18px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-navbar, var(--bg-card));">
+                                            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                                                <img src="logo.png" alt="" style="width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;">
+                                                <div class="logo-text" id="admin-header-preview-text">
+                                                    <span class="mtvfc" id="admin-header-preview-title">Montgomery Township Volunteer Fire Company #2</span>
+                                                    <span class="subtitle" id="admin-header-preview-subtitle">Montgomery Township, Somerset County, NJ</span>
+                                                </div>
                                             </div>
+                                            <div id="admin-header-preview-nav" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;"></div>
                                         </div>
                                     </div>
 
@@ -908,6 +911,33 @@
                                             <label for="admin-header-subtitle-input" class="admin-field-label">Subtitle Text</label>
                                             <input type="text" id="admin-header-subtitle-input" class="admin-input" maxlength="120" placeholder="Montgomery Township, Somerset County, NJ">
                                         </div>
+                                    </div>
+
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header admin-subblock-header-between">
+                                            <div class="admin-subblock-title-wrap">
+                                                <span class="admin-step-tag">4</span>
+                                                <h4>Top Navigation Bar Buttons <span class="admin-field-optional">(Add, remove, rename, or reorder)</span></h4>
+                                            </div>
+                                            <button type="button" id="admin-header-add-nav-btn" class="btn btn-admin-action admin-btn-sm">
+                                                <span>+ Add Button</span>
+                                            </button>
+                                        </div>
+
+                                        <datalist id="admin-header-url-suggestions">
+                                            <option value="index.html">Home</option>
+                                            <option value="membership.html">Membership</option>
+                                            <option value="juniors.html">Junior Program</option>
+                                            <option value="about.html">About Us</option>
+                                            <option value="history.html">History</option>
+                                            <option value="apparatus.html">Apparatus</option>
+                                            <option value="retired-apparatus.html">Retired Fleet</option>
+                                            <option value="news.html">News &amp; Calls</option>
+                                            <option value="santa.html">Operation Santa</option>
+                                            <option value="index.html#donate">Donate Section</option>
+                                            <option value="index.html#join">Join Section</option>
+                                        </datalist>
+                                        <div id="admin-header-nav-list"></div>
                                     </div>
 
                                     <div class="admin-card-footer">
@@ -1280,6 +1310,6 @@
         <div class="theme-switch-tooltip" id="theme-switch-tooltip">Switch to Dark Mode</div>
     </div>
 
-    <script src="script.js?v=138"></script>
+    <script src="script.js?v=139"></script>
 </body>
 </html>
