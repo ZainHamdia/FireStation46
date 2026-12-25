@@ -4,22 +4,54 @@
   "showSubtitle": true,
   "subtitle": "Montgomery Township, Somerset County, NJ",
   "navButtons": [
-    { "label": "Home", "url": "index.html", "style": "link", "newTab": false },
-    { "label": "Membership", "url": "membership.html", "style": "link", "newTab": false },
+    {
+      "label": "Home",
+      "url": "index.html",
+      "style": "link",
+      "newTab": false
+    },
+    {
+      "label": "Membership",
+      "url": "membership.html",
+      "style": "link",
+      "newTab": false
+    },
     {
       "label": "About",
       "url": "about.html",
       "style": "link",
       "newTab": false,
       "children": [
-        { "label": "About Us", "url": "about.html", "newTab": false },
-        { "label": "History", "url": "history.html", "newTab": false }
+        {
+          "label": "About Us",
+          "url": "about.html",
+          "newTab": false
+        },
+        {
+          "label": "History",
+          "url": "history.html",
+          "newTab": false
+        }
       ]
     },
-    { "label": "Apparatus", "url": "apparatus.html", "style": "link", "newTab": false },
-    { "label": "News & Calls", "url": "news.html", "style": "link", "newTab": false },
-    { "label": "Operation Santa", "url": "santa.html", "style": "link", "newTab": false },
-    { "label": "Donate", "url": "index.html#donate", "style": "donate", "newTab": false }
+    {
+      "label": "Apparatus",
+      "url": "apparatus.html",
+      "style": "link",
+      "newTab": false
+    },
+    {
+      "label": "News & Calls",
+      "url": "news.html",
+      "style": "link",
+      "newTab": false
+    },
+    {
+      "label": "Donate",
+      "url": "index.html#donate",
+      "style": "donate",
+      "newTab": false
+    }
   ],
-  "updatedAt": "2026-12-25T00:00:00.000Z"
+  "updatedAt": "2026-12-25T03:56:34.860Z"
 }
