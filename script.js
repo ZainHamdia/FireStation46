@@ -8509,7 +8509,7 @@ ${mainContentHtml}
         const panels = Array.from(document.querySelectorAll('.admin-panel[data-admin-panel]'));
         if (!workspaceMain || !navItems.length || !panels.length) return;
 
-        const validTabs = new Set(['overview', 'posts', 'inquiries', 'announcement', 'weather', 'pages', 'media', 'all']);
+        const validTabs = new Set(['overview', 'posts', 'inquiries', 'announcement', 'weather', 'header', 'pages', 'media', 'all']);
 
         function setAdminTab(tab, options = {}) {
             const target = validTabs.has(tab) ? tab : 'overview';
@@ -12333,3 +12333,192 @@ document.addEventListener('keydown', (e) => {
 
 
 
+
+// ==========================================================================
+// Site Header Title (navbar name next to logo) — configurable via Admin Portal
+// Stored in data/site_header.json, cached in localStorage for instant apply
+// ==========================================================================
+(function initSiteHeaderTitle() {
+    const REMOTE_PATH = 'data/site_header.json';
+    const LOCAL_KEY = 'station46_site_header';
+    const DEFAULTS = {
+        showTitle: true,
+        title: 'Montgomery Township Volunteer Fire Company #2',
+        showSubtitle: true,
+        subtitle: 'Montgomery Township, Somerset County, NJ'
+    };
+
+    function normalize(raw) {
+        const c = raw && typeof raw === 'object' ? raw : {};
+        const title = typeof c.title === 'string' ? c.title.trim().slice(0, 120) : '';
+        const subtitle = typeof c.subtitle === 'string' ? c.subtitle.trim().slice(0, 120) : '';
+        return {
+            showTitle: c.showTitle !== false,
+            title: title || DEFAULTS.title,
+            showSubtitle: c.showSubtitle !== false,
+            subtitle: subtitle || DEFAULTS.subtitle,
+            updatedAt: c.updatedAt || ''
+        };
+    }
+
+    function readLocal() {
+        try {
+            const raw = localStorage.getItem(LOCAL_KEY);
+            return raw ? normalize(JSON.parse(raw)) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writeLocal(cfg) {
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    function applyToLogoText(logoText, cfg) {
+        if (!logoText) return;
+        const titleEl = logoText.querySelector('.mtvfc');
+        const subEl = logoText.querySelector('.subtitle');
+        if (titleEl) {
+            titleEl.textContent = cfg.title;
+            titleEl.style.display = cfg.showTitle ? '' : 'none';
+        }
+        if (subEl) {
+            subEl.textContent = cfg.subtitle;
+            subEl.style.display = cfg.showSubtitle ? '' : 'none';
+        }
+        logoText.style.display = (cfg.showTitle || cfg.showSubtitle) ? '' : 'none';
+    }
+
+    function applySiteHeader(cfg) {
+        document.querySelectorAll('.nav-logo .logo-text').forEach(el => applyToLogoText(el, cfg));
+        const logoLink = document.querySelector('.nav-logo');
+        if (logoLink) logoLink.setAttribute('aria-label', cfg.title);
+    }
+
+    async function fetchConfig() {
+        let remote = null;
+        try {
+            if (window.fetchRemoteData) remote = await window.fetchRemoteData(REMOTE_PATH);
+        } catch (e) {}
+        if (!remote) {
+            try {
+                const res = await fetch(`${REMOTE_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) remote = await res.json();
+            } catch (e) {}
+        }
+        return remote ? normalize(remote) : null;
+    }
+
+    function setupAdminPanel(initialCfg) {
+        const card = document.getElementById('admin-site-header-card');
+        if (!card || card.dataset.bound === 'true') return;
+        card.dataset.bound = 'true';
+
+        let draft = { ...initialCfg };
+        const titleToggle = document.getElementById('admin-header-title-toggle');
+        const subToggle = document.getElementById('admin-header-subtitle-toggle');
+        const titleInput = document.getElementById('admin-header-title-input');
+        const subInput = document.getElementById('admin-header-subtitle-input');
+        const saveBtn = document.getElementById('admin-header-save-btn');
+        const resetBtn = document.getElementById('admin-header-reset-btn');
+        const syncNote = document.getElementById('admin-header-sync-indicator');
+        const previewText = document.getElementById('admin-header-preview-text');
+
+        function syncForm() {
+            if (titleInput) titleInput.value = draft.title;
+            if (subInput) subInput.value = draft.subtitle;
+            if (titleToggle) titleToggle.querySelectorAll('.storm-toggle-btn').forEach(b => {
+                b.classList.toggle('active', (b.dataset.show === 'true') === draft.showTitle);
+            });
+            if (subToggle) subToggle.querySelectorAll('.storm-toggle-btn').forEach(b => {
+                b.classList.toggle('active', (b.dataset.show === 'true') === draft.showSubtitle);
+            });
+            updatePreview();
+        }
+
+        function updatePreview() {
+            if (!previewText) return;
+            const titleEl = previewText.querySelector('.mtvfc');
+            const subEl = previewText.querySelector('.subtitle');
+            if (titleEl) {
+                titleEl.textContent = draft.title || DEFAULTS.title;
+                titleEl.style.display = draft.showTitle ? '' : 'none';
+            }
+            if (subEl) {
+                subEl.textContent = draft.subtitle || DEFAULTS.subtitle;
+                subEl.style.display = draft.showSubtitle ? '' : 'none';
+            }
+        }
+
+        function bindToggle(group, key) {
+            if (!group) return;
+            group.querySelectorAll('.storm-toggle-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    draft[key] = btn.dataset.show === 'true';
+                    syncForm();
+                });
+            });
+        }
+        bindToggle(titleToggle, 'showTitle');
+        bindToggle(subToggle, 'showSubtitle');
+
+        if (titleInput) titleInput.addEventListener('input', () => { draft.title = titleInput.value; updatePreview(); });
+        if (subInput) subInput.addEventListener('input', () => { draft.subtitle = subInput.value; updatePreview(); });
+
+        async function publish(cfg, msg) {
+            const clean = normalize({ ...cfg, updatedAt: new Date().toISOString() });
+            draft = { ...clean };
+            writeLocal(clean);
+            applySiteHeader(clean);
+            syncForm();
+            if (saveBtn) saveBtn.disabled = true;
+            if (syncNote) syncNote.textContent = 'Saving and syncing to GitHub...';
+            let ok = false;
+            try {
+                if (window.syncToGitHub) ok = await window.syncToGitHub(REMOTE_PATH, clean, msg);
+            } catch (e) {}
+            if (saveBtn) saveBtn.disabled = false;
+            if (syncNote) {
+                syncNote.textContent = ok
+                    ? '✅ Published live to GitHub (data/site_header.json).'
+                    : '💾 Saved in this browser only. Log in again if publishing to GitHub failed.';
+            }
+            if (window.showAdminToast) {
+                window.showAdminToast(ok ? '✅ Site header title published live!' : '❌ Could not publish header to GitHub.', !ok);
+            }
+        }
+
+        if (saveBtn) saveBtn.addEventListener('click', () => publish(draft, 'Admin: Update site header title'));
+        if (resetBtn) resetBtn.addEventListener('click', () => {
+            if (!confirm('Reset the header title and subtitle to their defaults?')) return;
+            publish({ ...DEFAULTS }, 'Admin: Reset site header title');
+        });
+
+        syncForm();
+        return (remoteCfg) => {
+            draft = { ...remoteCfg };
+            syncForm();
+        };
+    }
+
+    function init() {
+        const cached = readLocal();
+        if (cached) applySiteHeader(cached);
+        const refreshAdmin = setupAdminPanel(cached || normalize(DEFAULTS));
+        fetchConfig().then(remote => {
+            if (!remote) return;
+            writeLocal(remote);
+            applySiteHeader(remote);
+            if (typeof refreshAdmin === 'function') refreshAdmin(remote);
+        }).catch(() => {});
+    }
+
+    window.Station46SiteHeader = { apply: applySiteHeader, defaults: DEFAULTS };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

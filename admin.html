@@ -253,6 +253,13 @@
                                         <span class="admin-nav-dot" id="admin-nav-dot-weather" title="Storm Mode Status"></span>
                                     </button>
 
+                                    <button type="button" class="admin-nav-item" data-admin-tab="header" role="tab" aria-selected="false">
+                                        <span class="admin-nav-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
+                                        </span>
+                                        <span class="admin-nav-text">Site Header Title</span>
+                                    </button>
+
                                     <button type="button" class="admin-nav-item" data-admin-tab="pages" role="tab" aria-selected="false">
                                         <span class="admin-nav-icon" aria-hidden="true">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
@@ -838,6 +845,87 @@
                                 </div>
                             </section>
 
+                            <!-- SITE HEADER TITLE PANEL -->
+                            <section class="admin-panel" id="admin-panel-header" data-admin-panel="header">
+                                <div class="glass-card admin-card admin-accent-blue" id="admin-site-header-card">
+                                    <div class="admin-card-header">
+                                        <div class="admin-card-heading">
+                                            <div class="admin-card-icon accent-blue" aria-hidden="true">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
+                                            </div>
+                                            <div>
+                                                <h3 class="admin-card-title">Site Header Title</h3>
+                                                <p class="admin-card-subtitle">Choose whether the name next to the logo in the top navigation bar is shown, and what it says</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header">
+                                            <span class="admin-step-tag">1</span>
+                                            <h4>Live Preview</h4>
+                                        </div>
+                                        <div id="admin-header-preview" style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-navbar, var(--bg-card));">
+                                            <img src="logo.png" alt="" style="width: 44px; height: 44px; object-fit: contain;">
+                                            <div class="logo-text" id="admin-header-preview-text">
+                                                <span class="mtvfc" id="admin-header-preview-title">Montgomery Township Volunteer Fire Company #2</span>
+                                                <span class="subtitle" id="admin-header-preview-subtitle">Montgomery Township, Somerset County, NJ</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header">
+                                            <span class="admin-step-tag">2</span>
+                                            <h4>Title</h4>
+                                        </div>
+                                        <div class="admin-field" style="margin-bottom: 1rem;">
+                                            <label class="admin-field-label">Title Visibility</label>
+                                            <div class="storm-toggle-group admin-ann-visibility-toggle" id="admin-header-title-toggle">
+                                                <button type="button" class="storm-toggle-btn active" data-show="true"><span>Shown</span></button>
+                                                <button type="button" class="storm-toggle-btn" data-show="false"><span>Hidden</span></button>
+                                            </div>
+                                        </div>
+                                        <div class="admin-field">
+                                            <label for="admin-header-title-input" class="admin-field-label">Title Text</label>
+                                            <input type="text" id="admin-header-title-input" class="admin-input" maxlength="120" placeholder="Montgomery Township Volunteer Fire Company #2">
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-subblock">
+                                        <div class="admin-subblock-header">
+                                            <span class="admin-step-tag">3</span>
+                                            <h4>Subtitle <span class="admin-field-optional">(smaller red line under the title)</span></h4>
+                                        </div>
+                                        <div class="admin-field" style="margin-bottom: 1rem;">
+                                            <label class="admin-field-label">Subtitle Visibility</label>
+                                            <div class="storm-toggle-group admin-ann-visibility-toggle" id="admin-header-subtitle-toggle">
+                                                <button type="button" class="storm-toggle-btn active" data-show="true"><span>Shown</span></button>
+                                                <button type="button" class="storm-toggle-btn" data-show="false"><span>Hidden</span></button>
+                                            </div>
+                                        </div>
+                                        <div class="admin-field">
+                                            <label for="admin-header-subtitle-input" class="admin-field-label">Subtitle Text</label>
+                                            <input type="text" id="admin-header-subtitle-input" class="admin-input" maxlength="120" placeholder="Montgomery Township, Somerset County, NJ">
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-card-footer">
+                                        <div class="admin-footer-btn-group">
+                                            <button type="button" id="admin-header-save-btn" class="btn admin-btn-green-solid">
+                                                <span>Save &amp; Publish Live to Website</span>
+                                            </button>
+                                            <button type="button" id="admin-header-reset-btn" class="btn btn-admin-action btn-admin-standby">
+                                                <span>Reset to Default</span>
+                                            </button>
+                                        </div>
+                                        <div id="admin-header-sync-indicator" class="admin-sync-note">
+                                            Syncs to <code>data/site_header.json</code> via GitHub and applies to every page.
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
                             <!-- WEBSITE PAGES & NAVIGATION PANEL -->
                             <section class="admin-panel" id="admin-panel-pages" data-admin-panel="pages">
                                 <div class="glass-card admin-card admin-accent-blue" id="admin-pages-management-card">
@@ -1192,6 +1280,6 @@
         <div class="theme-switch-tooltip" id="theme-switch-tooltip">Switch to Dark Mode</div>
     </div>
 
-    <script src="script.js?v=137"></script>
+    <script src="script.js?v=138"></script>
 </body>
 </html>
